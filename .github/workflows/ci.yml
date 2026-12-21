@@ -7,7 +7,7 @@ on:
     branches: [devops-ai-dashboard-safe-starter]
 
 jobs:
-  compose-build:
+  dependency-audit:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -24,6 +24,12 @@ jobs:
       - name: Audit frontend dependencies
         working-directory: frontend
         run: npm audit --audit-level=high
+
+  compose-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
       - name: Validate Compose configuration
         run: docker compose config --quiet
       - name: Build frontend and backend images
