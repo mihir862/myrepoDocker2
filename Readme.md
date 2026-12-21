@@ -27,10 +27,10 @@ docker compose ps
 
 - `GET /` on the Flask service returns a basic JSON health response.
 - `POST /submit` expects a JSON object with non-empty `name`, `email`, and `department` strings.
-- The frontend returns upstream backend HTTP errors unchanged, uses `502 Bad Gateway` when the backend cannot be reached, and `504 Gateway Timeout` when its 5-second backend request times out.
+- The frontend validates and allowlists successful backend response fields and known validation messages. Unexpected upstream responses and errors are replaced with generic `502 Bad Gateway` responses; backend request timeouts return `504 Gateway Timeout` after the 5-second request limit.
 
 ## Security status
 
-This branch improves input validation, request-size limits, same-origin frontend behavior, and container network exposure. It is **not production-ready**: add authentication/authorization, durable storage, privacy and retention rules, shared rate limiting for multiple replicas, TLS/reverse-proxy configuration, and operational monitoring before real users or sensitive data. Do not commit credentials or environment files.
+This branch improves input validation, request-size limits, allowlisted backend response handling, same-origin frontend behavior, and container network exposure. It is **not production-ready**: add authentication/authorization, durable storage, privacy and retention rules, shared rate limiting for multiple replicas, TLS/reverse-proxy configuration, and operational monitoring before real users or sensitive data. Do not commit credentials or environment files.
 
 This is an isolated starter branch; it does not replace or deploy the main DevOps Agent project.
