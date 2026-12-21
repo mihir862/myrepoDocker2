@@ -102,3 +102,50 @@ class StarterApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_rejects_non_string_values_for_required_fields(self):
+        invalid_values = [None, 123, [], {}, True]
+        for field in ("name", "email", "department"):
+            for value in invalid_values:
+                payload = {
+                    "name": "Test User",
+                    "email": "test@example.com",
+                    "department": "engineering",
+                }
+                payload[field] = value
+                with self.subTest(field=field, value=value):
+                    response = self.client.post("/submit", json=payload)
+                    self.assertEqual(response.status_code, 400)
+
+    def test_trims_whitespace_from_accepted_field_values(self):
+        response = self.client.post(
+            "/submit",
+            json={
+                "name": "  Test User  ",
+                "email": "  test@example.com  ",
+                "department": "  engineering  ",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json()["data"],
+            {"name": "Test User", "department": "engineering"},
+        )
+
+    def test_ignores_unknown_fields_instead_of_echoing_them(self):
+        response = self.client.post(
+            "/submit",
+            json={
+                "name": "Test User",
+                "email": "test@example.com",
+                "department": "engineering",
+                "admin": True,
+                "internal_note": "must not be returned",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json()["data"],
+            {"name": "Test User", "department": "engineering"},
+        )
+        self.assertNotIn("internal_note", response.get_json())
