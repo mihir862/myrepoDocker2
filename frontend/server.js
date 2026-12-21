@@ -3,6 +3,7 @@ const axios = require('axios');
 const path = require('path');
 const { mapBackendResponse, mapBackendError } = require('./backend-errors');
 const { mapRequestError } = require('./request-errors');
+const { createRateLimiter } = require('./rate-limiter');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
