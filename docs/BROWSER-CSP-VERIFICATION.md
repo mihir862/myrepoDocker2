@@ -79,7 +79,7 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- Latest PR CI [#207](https://github.com/mihir862/myrepoDocker2/actions/runs/50912872495) and push CI [#206](https://github.com/mihir862/myrepoDocker2/actions/runs/50912867246) both passed on PR head `f225753b11db1a2bf5565ab3d223c21c01af4e3b`. Both runs passed dependency audit, merged Compose loopback-binding validation, image builds, frontend/backend tests, and smoke tests.
+- Latest PR CI [#214](https://github.com/mihir862/myrepoDocker2/actions/runs/50913186408) and push CI [#212](https://github.com/mihir862/myrepoDocker2/actions/runs/50913179271) both passed on PR head `6bf381d2069a1295b303a951cacf10d7081d6884`. Both runs passed dependency audit, merged Compose loopback-binding validation, image builds, frontend/backend tests, and smoke tests.
 - CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
