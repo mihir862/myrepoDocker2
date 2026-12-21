@@ -48,6 +48,10 @@ app.use((error, _req, res, _next) => {
   res.status(mapped.status).json(mapped.body);
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Frontend server listening on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Frontend server listening on port ${PORT}`);
+  });
+}
+
+module.exports = app;
