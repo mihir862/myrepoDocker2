@@ -1,4 +1,4 @@
-name: Propose safe npm lockfile remediation
+name: Propose dependency remediation artifact
 
 on:
   push:
@@ -12,8 +12,6 @@ permissions:
 jobs:
   remediate-lockfile:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Check out isolated starter branch
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -40,17 +38,6 @@ jobs:
         run: docker compose build
       - name: Run backend API unit tests
         run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
-      - name: Commit verified lockfile to isolated branch
-        run: |
-          if git diff --quiet -- frontend/package-lock.json; then
-            echo "Lockfile is already current; no commit needed."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/package-lock.json
-          git commit -m "fix: remediate frontend dependency vulnerabilities"
-          git push origin HEAD:devops-ai-dashboard-safe-starter
       - name: Upload verified lockfile for audit trail
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
