@@ -117,3 +117,14 @@ test('uses a stable fallback key when no client address is available', () => {
   assert.equal(invokeRequest(limiter, {}).continued, true);
   assert.equal(invokeRequest(limiter, {}).status, 429);
 });
+
+test('does not count a request rejected at capacity against the client window', () => {
+  let now = 0;
+  const limiter = createRateLimiter({ windowMs: 1000, limit: 1, maxTrackedClients: 2, now: () => now });
+  assert.equal(invoke(limiter, 'client-a').continued, true);
+  assert.equal(invoke(limiter, 'client-b').continued, true);
+  const rejected = invoke(limiter, 'client-c');
+  assert.equal(rejected.status, 503);
+  now = 1000;
+  assert.equal(invoke(limiter, 'client-c').continued, true);
+});
