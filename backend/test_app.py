@@ -67,6 +67,29 @@ class StarterApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 413)
 
+
+    def test_rejects_overlong_email(self):
+        response = self.client.post(
+            "/submit",
+            json={"name": "Test User", "email": ("a" * 243) + "@example.com", "department": "engineering"},
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_rejects_overlong_department(self):
+        response = self.client.post(
+            "/submit",
+            json={"name": "Test User", "email": "test@example.com", "department": "D" * 81},
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_success_response_does_not_echo_email(self):
+        response = self.client.post(
+            "/submit",
+            json={"name": "Test User", "email": "test@example.com", "department": "engineering"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("email", response.get_json()["data"])
+
     def test_accepts_valid_submission(self):
         response = self.client.post(
             "/submit",
