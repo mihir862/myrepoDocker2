@@ -66,6 +66,21 @@ jobs:
 
           curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation"}' http://localhost:3000/api/submit
 
+          malformed_status=$(curl --silent --output /tmp/malformed-response --write-out '%{http_code}' -H 'Content-Type: application/json' --data-binary '{invalid-json' http://localhost:3000/api/submit)
+          if [ "$malformed_status" != "400" ] || ! grep -q 'invalid JSON' /tmp/malformed-response; then
+            echo "Expected a safe JSON 400 response for malformed JSON, got $malformed_status"
+            cat /tmp/malformed-response
+            exit 1
+          fi
+
+          python -c "print('{\\"padding\\":\\"' + ('x' * 17000) + '\\"}')" > /tmp/oversized-request.json
+          oversized_status=$(curl --silent --output /tmp/oversized-response --write-out '%{http_code}' -H 'Content-Type: application/json' --data-binary @/tmp/oversized-request.json http://localhost:3000/api/submit)
+          if [ "$oversized_status" != "413" ] || ! grep -q 'too large' /tmp/oversized-response; then
+            echo "Expected a safe JSON 413 response for oversized JSON, got $oversized_status"
+            cat /tmp/oversized-response
+            exit 1
+          fi
+
           for attempt in $(seq 1 9); do
             curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Rate Test","email":"rate@example.com","department":"automation"}' http://localhost:3000/api/submit >/dev/null
           done
