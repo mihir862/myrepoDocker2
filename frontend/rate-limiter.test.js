@@ -77,3 +77,20 @@ test('rejects non-positive, non-finite, and non-integer limiter settings', () =>
     assert.throws(() => createRateLimiter(configuration), TypeError);
   }
 });
+
+test('isolates request limits between different clients', () => {
+  const limiter = createRateLimiter({ windowMs: 1000, limit: 1, maxTrackedClients: 3, now: () => 0 });
+  assert.equal(invoke(limiter, 'client-a').continued, true);
+  assert.equal(invoke(limiter, 'client-b').continued, true);
+  assert.equal(invoke(limiter, 'client-a').status, 429);
+});
+
+test('rounds Retry-After up for partial seconds', () => {
+  let now = 0;
+  const limiter = createRateLimiter({ windowMs: 1500, limit: 1, maxTrackedClients: 2, now: () => now });
+  assert.equal(invoke(limiter, 'client-a').continued, true);
+  now = 1;
+  assert.equal(invoke(limiter, 'client-a').headers['Retry-After'], '2');
+  now = 1499;
+  assert.equal(invoke(limiter, 'client-a').headers['Retry-After'], '1');
+});
