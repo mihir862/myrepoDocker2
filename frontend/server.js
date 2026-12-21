@@ -1,7 +1,7 @@
 const express = require('express');
 const axios = require('axios');
 const path = require('path');
-const { mapBackendError } = require('./backend-errors');
+const { mapBackendResponse, mapBackendError } = require('./backend-errors');
 const { mapRequestError } = require('./request-errors');
 
 const app = express();
@@ -54,7 +54,8 @@ app.get('/', (_req, res) => {
 app.post('/api/submit', limitSubmissions, async (req, res) => {
   try {
     const response = await axios.post(`${FLASK_URL}/submit`, req.body, { timeout: 5000 });
-    res.status(response.status).json(response.data);
+    const mapped = mapBackendResponse(response);
+    res.status(mapped.status).json(mapped.body);
   } catch (error) {
     const mapped = mapBackendError(error);
     res.status(mapped.status).json(mapped.body);
