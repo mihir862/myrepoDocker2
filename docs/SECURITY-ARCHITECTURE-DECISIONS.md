@@ -14,6 +14,17 @@ This document records the next design decisions; it does not enable public acces
 - The application does not currently persist submissions.
 - No authentication or authorization layer is configured.
 - CI validates builds, tests, and smoke-test behavior.
+- Both frontend and backend Compose services run with a read-only root filesystem, all Linux capabilities dropped, `no-new-privileges`, a bounded writable `/tmp`, and CPU/memory/PID limits.
+
+## Latest container-hardening verification
+
+The Compose hardening commit was tested by GitHub Actions on commit `6a7adec8b79ed07e35ee06964f75ba8cada604b8`. Both workflow runs completed successfully. The checks included Compose configuration validation, image builds, frontend and backend unit tests, dependency audit, and a running frontend/backend smoke test.
+
+This verifies the tested Compose configuration on the GitHub Actions runner. It does not verify behavior on Desktop 1/2, another host, or a production environment. Resource limits (256 MiB and 1 CPU per service) are starter defaults and must be load-tested and sized for the target host.
+
+### Network exposure note
+
+Compose currently publishes the frontend as `3000:3000`. Docker normally binds this published port on all host interfaces, so a host on an untrusted or shared network may make the frontend reachable beyond localhost. Before running it on such a host, either bind the port explicitly to loopback (`127.0.0.1:3000:3000`) when local-only access is intended, or put it behind an approved firewall/reverse proxy with TLS and access controls. The backend has no host-published port and is attached only to the Compose application network.
 
 ## Decisions required before production use
 
