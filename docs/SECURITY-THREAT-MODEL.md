@@ -1,7 +1,7 @@
 # Security Threat Model — Starter Application
 
 Status: **Review draft**
-Scope: the isolated frontend/Flask starter in this repository. This document is an engineering review, not a certification or production approval. It records risks visible in the current source and controls to verify before deployment.
+Scope: the isolated frontend/Flask starter in this repository. This is an engineering review, not a certification or production approval. It records risks visible in the current source and controls to verify before deployment.
 
 ## Assets and trust boundaries
 
@@ -9,7 +9,7 @@ Scope: the isolated frontend/Flask starter in this repository. This document is 
 - **Frontend process:** Express parses requests, applies a process-local submission limit, and proxies to Flask.
 - **Backend process:** Flask validates fields and returns a limited response; it currently does not persist submissions.
 - **Build pipeline:** GitHub Actions checks dependencies, builds containers, and runs tests.
-- **Network boundary:** Compose exposes the frontend; the backend is intended to remain on the internal service network.
+- **Network boundary:** Compose publishes the frontend; the backend has no host-published port and is intended to remain on the internal service network.
 
 Treat every request body and every upstream response as untrusted. Do not log credentials, tokens, or unnecessary personal data.
 
@@ -20,14 +20,14 @@ Treat every request body and every upstream response as untrusted. Do not log cr
 | Oversized or malformed request | 16 KB parser/body limits; safe 400/413 mapping; tests | Recheck limits at any reverse proxy or gateway. |
 | Invalid or abusive field values | Required-field, type, length, and email validation in Flask | Add abuse monitoring and CAPTCHA or equivalent only if public exposure requires it. |
 | Upstream error leaks internal details | Frontend allowlists success fields and known validation messages; generic unexpected-error mapping | Keep allowlists synchronized with intentional API changes and test every new response shape. |
-| Submission flooding | 10 requests per minute per client IP in one process; the tracked-client map is capped at 10,000 keys. At capacity, expired entries are pruned; if the map remains full, new client keys receive a generic 503 while already tracked clients continue to be rate-limited. | The limiter remains process-local, resets on restart, and is not shared across replicas. Capacity exhaustion can temporarily reject legitimate new clients. Before public or multi-replica exposure, validate the cap against expected traffic and use an appropriately trusted gateway or approved shared limiter if needed. |
+| Submission flooding | 10 requests per minute per client IP in one process; tracked-client map capped at 10,000 keys. At capacity, expired entries are pruned; if still full, new client keys receive a generic 503 while tracked clients continue to be rate-limited. | Limiter is process-local, resets on restart, and is not shared across replicas. Capacity exhaustion can temporarily reject legitimate new clients. Before public or multi-replica exposure, validate the cap against expected traffic and use an appropriately trusted gateway or approved shared limiter if needed. |
 | Incorrect client-IP attribution behind proxy | Express does not enable broad proxy trust by default | If deployed behind a proxy, configure only known trusted hops and test spoofed forwarded headers. Do not trust arbitrary forwarded-IP headers. |
 | Unauthorized access or administrative misuse | No admin capability is currently configured | No authentication/authorization exists. Decide audience, identity provider, roles, and route permissions before protected features or public deployment. |
 | Data exposure or retention beyond need | No submission persistence currently exists; success response omits email | If storage is introduced, approve minimum fields, access roles, retention/deletion, backups, and privacy notice first. |
-| Backend direct access | Compose design keeps backend internal-only | Verify deployed network/security-group rules; do not publish backend port. |
+| Backend direct access | Compose does not publish the backend port to the host; backend is attached to the application network | Verify deployed network/security-group rules; do not publish backend port. |
 | Compromised dependencies or build drift | Lockfile-based install, dependency audit, pinned workflow actions, Dependabot | Review update PRs and audit findings; CI success is not a substitute for runtime patching. |
-| Container escape or excessive container privilege | Frontend and backend run as non-root users | Compose does not yet enforce a read-only root filesystem, drop Linux capabilities, or set resource limits; validate compatibility and add least-privilege runtime settings before deployment. |
-| Availability / false health signal | Frontend /healthz endpoint | It checks frontend liveness only, not backend readiness. Add a separate readiness check if orchestration needs dependency health. |
+| Container escape or excessive container privilege | Frontend and backend run as non-root users; Compose sets read-only root filesystems, drops all Linux capabilities, enables no-new-privileges, and applies bounded tmpfs, PID, memory, and CPU settings. | These are source/configuration controls verified in CI, not proof of host/runtime isolation. Validate compatibility and effective settings on the target host; consider additional platform-specific controls as needed. |
+| Availability / false health signal | Frontend /healthz endpoint; Compose health checks for frontend and backend | Frontend /healthz checks frontend liveness only, not backend readiness. Use backend health/dependency checks where orchestration needs readiness. |
 
 ## Deployment prerequisites
 

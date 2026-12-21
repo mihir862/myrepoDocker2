@@ -14,13 +14,15 @@ This document records the next design decisions; it does not enable public acces
 - The application does not currently persist submissions.
 - No authentication or authorization layer is configured.
 - CI validates builds, tests, and smoke-test behavior.
-- Both frontend and backend Compose services run with a read-only root filesystem, all Linux capabilities dropped, `no-new-privileges`, a bounded writable `/tmp`, and CPU/memory/PID limits.
+- Both frontend and backend Compose services run with a read-only root filesystem, all Linux capabilities dropped, no-new-privileges, a bounded writable /tmp, and CPU/memory/PID limits. Both images also run as non-root users.
 
-## Latest container-hardening verification
+## Container hardening and dependency review
 
-The Compose hardening commit was tested by GitHub Actions on commit `6a7adec8b79ed07e35ee06964f75ba8cada604b8`. Both workflow runs completed successfully. The checks included Compose configuration validation, image builds, frontend and backend unit tests, dependency audit, and a running frontend/backend smoke test.
+The Compose configuration and image definitions specify non-root users, read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded writable /tmp, and CPU/memory/PID limits. GitHub Actions has successfully validated Compose configuration, built both images, run frontend/backend tests, performed dependency audit, and smoke-tested the services. This verifies the tested configuration on the GitHub Actions runner only; it does not verify Desktop 1/2, another host, or production runtime behavior.
 
-This verifies the tested Compose configuration on the GitHub Actions runner. It does not verify behavior on Desktop 1/2, another host, or a production environment. Resource limits (256 MiB and 1 CPU per service) are starter defaults and must be load-tested and sized for the target host.
+The frontend no longer imports or enables CORS middleware, and the unused `cors` dependency has been removed from both `frontend/package.json` and `frontend/package-lock.json`. CORS should remain disabled unless a documented browser cross-origin requirement is approved and implemented with an explicit origin allowlist.
+
+Resource limits (256 MiB and 1 CPU per service) are starter defaults and must be load-tested and sized for the target host.
 
 ### Network exposure note
 
@@ -99,10 +101,3 @@ Before real users or sensitive data:
 ## Open questions
 
 The first blocking decision is whether the application is internal-only, public-facing, or mixed. The identity provider and persistence requirements should be selected only after that audience is known.
-
-
-## Container image and dependency review
-
-Source review confirms that the frontend image runs as the unprivileged `node` user and the backend image runs as the unprivileged `app` user. This complements the Compose read-only filesystem, dropped capabilities, no-new-privileges setting, and resource limits; it is a source-level configuration review, not a runtime host verification.
-
-The frontend application no longer imports or enables CORS middleware, but `frontend/package.json` still declares the `cors` package. Treat this as dependency hygiene: remove it in a separate, tested dependency-only change after confirming no other code path relies on it. No dependency or runtime behavior was changed by this review.
