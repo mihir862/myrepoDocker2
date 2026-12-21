@@ -129,4 +129,36 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     assert.equal(response.status, 413);
     assert.deepEqual(await response.json(), { error: 'Request body is too large. Maximum size is 16 KB.' });
   });
+  await t.test('enforces the per-client submission limit over HTTP', async () => {
+    // Three earlier API submission subtests use this same loopback client.
+    // Seven more successful requests reach the configured limit of 10.
+    for (let index = 0; index < 7; index += 1) {
+      const response = await fetch(`${baseUrl}/api/submit`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: `Rate Limit User ${index}`,
+          email: 'rate-limit@example.com',
+          department: 'qa'
+        })
+      });
+      assert.equal(response.status, 200);
+    }
+
+    const limited = await fetch(`${baseUrl}/api/submit`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Rate Limit User Overflow',
+        email: 'rate-limit@example.com',
+        department: 'qa'
+      })
+    });
+    assert.equal(limited.status, 429);
+    assert.notEqual(limited.headers.get('retry-after'), null);
+    assert.deepEqual(await limited.json(), {
+      error: 'Too many submissions. Please try again later.'
+    });
+  });
+
 });
