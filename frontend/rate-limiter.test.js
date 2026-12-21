@@ -63,3 +63,17 @@ test('caps tracked clients and fails closed for new clients while allowing known
 test('rejects invalid configuration', () => {
   assert.throws(() => createRateLimiter({ maxTrackedClients: 0 }), TypeError);
 });
+
+test('rejects non-positive, non-finite, and non-integer limiter settings', () => {
+  const invalidConfigurations = [
+    { windowMs: 0 },
+    { windowMs: Infinity },
+    { limit: 1.5 },
+    { maxTrackedClients: 1.5 },
+    { now: null }
+  ];
+
+  for (const configuration of invalidConfigurations) {
+    assert.throws(() => createRateLimiter(configuration), TypeError);
+  }
+});
