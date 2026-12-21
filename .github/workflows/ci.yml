@@ -3,7 +3,9 @@ name: Starter CI
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - devops-ai-dashboard-safe-starter
   push:
     branches:
       - devops-ai-dashboard-safe-starter
