@@ -69,6 +69,6 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- GitHub Actions build, unit tests, dependency audit, and Compose smoke test: passed on the previously recorded CI commit; check the latest branch run before relying on it.
+- GitHub Actions run [50902940768](https://github.com/mihir862/myrepoDocker2/actions/runs/50902940768) on commit `ce80aeab3826f2ad34985866811db1eff06aebd2`: dependency audit, Compose validation, image builds, frontend tests, backend tests, and Compose smoke test all passed.
 - Real browser execution and cross-browser results: **not yet performed**.
 - Production edge/TLS verification: **not performed**.
