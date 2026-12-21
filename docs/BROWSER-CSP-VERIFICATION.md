@@ -77,8 +77,8 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 - HTTP integration assertions: covered by the frontend integration test.
 - GitHub Actions run [#150](https://github.com/mihir862/myrepoDocker2/actions/runs/50905724774) completed successfully as a `pull_request` event on commit `bfc5f268abd4c6301ee213022d8a172d00f49dae`.
 - GitHub Actions run [#152](https://github.com/mihir862/myrepoDocker2/actions/runs/50906114797) completed successfully on commit `c99bd0f9896313ceef6d34cdc67179dbeb4c0a5c`.
-- GitHub Actions run [#156](https://github.com/mihir862/myrepoDocker2/actions/runs/50906312745) completed successfully on commit `2d3fe5f77d555456d29fd2db53d4c1f2fb4c434d`: dependency audit, Compose validation, image builds, frontend/backend tests, and smoke test.
-- The evidence-template documentation added after run #156 still needs its own CI result.
+- GitHub Actions run [#156](https://github.com/mihir862/myrepoDocker2/actions/runs/50906312745) completed successfully on commit `2d3fe5f77d555456d29fd2db53d4c1f2fb4c434d`.
+- GitHub Actions run [#160](https://github.com/mihir862/myrepoDocker2/actions/runs/50906574600) completed successfully on current documentation head `8765c31f1e1364f87661caffd5fd76bafb7b449d`: dependency audit, Compose validation, frontend/backend image builds, frontend/backend tests, and smoke test.
 - CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
