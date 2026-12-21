@@ -1,0 +1,35 @@
+import unittest
+
+from app import app
+
+
+class StarterApiTests(unittest.TestCase):
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    def test_health_endpoint(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["status"], "ok")
+
+    def test_rejects_non_json_body(self):
+        response = self.client.post("/submit", data="not-json", content_type="text/plain")
+        self.assertEqual(response.status_code, 400)
+
+    def test_rejects_missing_fields(self):
+        response = self.client.post("/submit", json={"name": "Test"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_accepts_valid_submission(self):
+        response = self.client.post(
+            "/submit",
+            json={"name": "Test User", "email": "test@example.com", "department": "engineering"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["data"]["name"], "Test User")
+        self.assertEqual(response.get_json()["data"]["department"], "engineering")
+
+
+if __name__ == "__main__":
+    unittest.main()
