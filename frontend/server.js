@@ -18,34 +18,13 @@ app.get('/healthz', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'starter-frontend' });
 });
 
-// Basic single-process abuse guard. Use a shared store (for example Redis)
-// before running multiple frontend replicas or relying on this as a security boundary.
-const RATE_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT = 10;
-const submitRequests = new Map();
-
-function limitSubmissions(req, res, next) {
-  const now = Date.now();
-  const key = req.ip;
-  const recent = (submitRequests.get(key) || []).filter((timestamp) => now - timestamp < RATE_WINDOW_MS);
-
-  if (recent.length >= RATE_LIMIT) {
-    res.set('Retry-After', String(Math.ceil((RATE_WINDOW_MS - (now - recent[0])) / 1000)));
-    return res.status(429).json({ error: 'Too many submissions. Please try again later.' });
-  }
-
-  recent.push(now);
-  submitRequests.set(key, recent);
-
-  // Opportunistically remove expired entries to keep the map bounded over time.
-  for (const [ip, timestamps] of submitRequests) {
-    if (timestamps.every((timestamp) => now - timestamp >= RATE_WINDOW_MS)) {
-      submitRequests.delete(ip);
-    }
-  }
-
-  return next();
-}
+// Process-local guard with a hard cap on tracked client keys. Multi-replica
+// deployments still require a shared limiter or trusted gateway enforcement.
+const limitSubmissions = createRateLimiter({
+  windowMs: 60 * 1000,
+  limit: 10,
+  maxTrackedClients: 10000
+});
 
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
