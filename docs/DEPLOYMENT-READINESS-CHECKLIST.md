@@ -5,7 +5,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- GitHub Actions run [#163](https://github.com/mihir862/myrepoDocker2/actions/runs/50907212654) passed on PR head `f36635717dfe20f3f09b17c1eccecee7094b157f`: dependency audit, Compose validation, frontend/backend image builds, frontend/backend tests, and smoke test.
+- GitHub Actions run [#168](https://github.com/mihir862/myrepoDocker2/actions/runs/50907775296) passed for the branch push and run [#169](https://github.com/mihir862/myrepoDocker2/actions/runs/50907781057) passed for pull-request validation, both associated with PR head `d0f98084b149eb43e598746e0b50efdea5d1a98f`: dependency audit, Compose validation, frontend/backend image builds, frontend/backend tests, and smoke test.
 - Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. Browser-rendered verification on supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
