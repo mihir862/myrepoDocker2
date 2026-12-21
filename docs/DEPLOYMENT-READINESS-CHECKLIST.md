@@ -5,7 +5,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- Push CI [#233](https://github.com/mihir862/myrepoDocker2/actions/runs/50914304072) and PR CI [#234](https://github.com/mihir862/myrepoDocker2/actions/runs/50914312275) passed on exact PR head `0247bd7fd2231e3ca94c07937208fed2b08344dc`: dependency audit, Compose validation, loopback-only merged browser-test port assertion, frontend/backend image builds, frontend/backend tests, and smoke tests. These GitHub-hosted CI results do not replace browser verification or prove Desktop 1/2 or production behavior.
+- Push CI [#239](https://github.com/mihir862/myrepoDocker2/actions/runs/50918355067) and PR CI [#240](https://github.com/mihir862/myrepoDocker2/actions/runs/50918360743) passed on exact PR head `0cdfceed889d65f3dba4bca4e772972001011b8d`: dependency audit, Compose validation, loopback-only merged browser-test port assertion, frontend/backend image builds, frontend/backend tests, and smoke tests. These GitHub-hosted CI results do not replace browser verification or prove Desktop 1/2 or production behavior.
 - Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. Browser-rendered verification on supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
@@ -14,6 +14,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 - Frontend `/healthz` is a liveness check; it does not prove backend readiness after startup.
 - The application has no authentication/authorization and does not persist submissions.
 - The rate limiter is process-local, resets on restart, and is not shared across replicas.
+- Frontend and backend Dockerfiles currently use moving version tags (`node:22-alpine` and `python:3.11-slim`). Pinning immutable image digests is a separate hardening task: first confirm the intended CPU architecture/platforms, select trusted upstream digests, and verify rebuilds on CI. No digest pinning was applied in this PR.
 
 CI success proves the tested behavior on GitHub Actions runners only. It does not prove runtime behavior on Desktop 1/2 or a production host.
 
