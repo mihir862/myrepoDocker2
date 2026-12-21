@@ -40,3 +40,27 @@ jobs:
         run: docker compose build
       - name: Run backend API unit tests
         run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
+      - name: Smoke-test running frontend and backend
+        run: |
+          set -eu
+          docker compose up -d
+          trap 'docker compose down' EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker compose ps
+            docker compose logs
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \\
+            -H 'Content-Type: application/json' \\
+            -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation"}' \\
+            http://localhost:3000/api/submit
