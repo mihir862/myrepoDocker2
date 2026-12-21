@@ -6,10 +6,12 @@ on:
     branches:
       - main
       - devops-ai-dashboard-safe-starter
+      - security/browser-headers-tests
   push:
     branches:
       - devops-ai-dashboard-safe-starter
       - security/browser-headers-tests
+      - security/python-audit-clean
 
 permissions:
   contents: read
@@ -29,6 +31,10 @@ jobs:
       - name: Install frontend dependencies from lockfile
         working-directory: frontend
         run: npm ci
+      - name: Install pinned pip-audit
+        run: python -m pip install --disable-pip-version-check "pip-audit==2.10.1"
+      - name: Audit backend dependency tree
+        run: pip-audit --strict -r backend/requirements.txt
       - name: Audit frontend dependencies
         working-directory: frontend
         run: npm audit --audit-level=high
