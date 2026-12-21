@@ -38,9 +38,15 @@ jobs:
         run: docker compose config --quiet
       - name: Build frontend and backend images
         run: docker compose build
-      - name: Run frontend unit tests
+      - name: Run frontend unit tests (isolated diagnostics)
         working-directory: frontend
-        run: npm test
+        run: |
+          set -eu
+          for test_file in *.test.js; do
+            echo "::group::Frontend test file: $test_file"
+            timeout --signal=TERM --kill-after=5s 60s node --test "$test_file"
+            echo "::endgroup::"
+          done
       - name: Run backend API unit tests
         run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
       - name: Smoke-test running frontend and backend
