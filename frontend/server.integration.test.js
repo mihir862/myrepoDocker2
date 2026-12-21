@@ -55,6 +55,10 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
   const frontendPort = await listen(frontend);
   const baseUrl = `http://127.0.0.1:${frontendPort}`;
 
+  function assertSecurityHeaders(response) {
+    assertSecurityHeaders(response);
+  }
+
   t.after(async () => {
     try {
       await Promise.all([close(frontend), close(backend)]);
@@ -160,6 +164,7 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
       body: JSON.stringify({ padding: 'x'.repeat(17_000) })
     });
     assert.equal(response.status, 413);
+    assertSecurityHeaders(response);
     assert.deepEqual(await response.json(), { error: 'Request body is too large. Maximum size is 16 KB.' });
   });
   await t.test('enforces the per-client submission limit over HTTP', async () => {
@@ -188,6 +193,7 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
       })
     });
     assert.equal(limited.status, 429);
+    assertSecurityHeaders(limited);
     assert.notEqual(limited.headers.get('retry-after'), null);
     assert.deepEqual(await limited.json(), {
       error: 'Too many submissions. Please try again later.'
