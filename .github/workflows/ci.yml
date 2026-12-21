@@ -1,0 +1,113 @@
+name: Starter CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [devops-ai-dashboard-safe-starter]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js for dependency audit
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies from lockfile
+        working-directory: frontend
+        run: npm ci
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+  compose-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js for frontend tests
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies for tests
+        working-directory: frontend
+        run: npm ci
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build frontend and backend images
+        run: docker compose build
+      - name: Run frontend unit tests (isolated diagnostics)
+        working-directory: frontend
+        run: |
+          set -eu
+          for test_file in *.test.js; do
+            echo "::group::Frontend test file: $test_file"
+            timeout --signal=TERM --kill-after=5s 60s node --test "$test_file"
+            echo "::endgroup::"
+          done
+      - name: Run backend API unit tests
+        run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
+      - name: Smoke-test running frontend and backend
+        run: |
+          set -eu
+          docker compose up -d
+          trap 'docker compose down' EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker compose ps
+            docker compose logs
+            exit 1
+          fi
+
+          submit_response=$(curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation","unexpected":"must-not-be-returned"}' http://localhost:3000/api/submit)
+          printf '%s' "$submit_response" | python -c 'import json,sys; body=json.load(sys.stdin); assert body.get("message") == "Form submitted successfully"; assert body.get("data") == {"name":"CI Smoke Test","department":"automation"}; assert "email" not in body.get("data", {}); assert "unexpected" not in body.get("data", {})'
+
+          malformed_status=$(curl --silent --output /tmp/malformed-response --write-out '%{http_code}' -H 'Content-Type: application/json' --data-binary '{invalid-json' http://localhost:3000/api/submit)
+          if [ "$malformed_status" != "400" ] || ! grep -q 'invalid JSON' /tmp/malformed-response; then
+            echo "Expected a safe JSON 400 response for malformed JSON, got $malformed_status"
+            cat /tmp/malformed-response
+            exit 1
+          fi
+
+          python -c 'import json; print(json.dumps({"padding": "x" * 17000}))' > /tmp/oversized-request.json
+          oversized_status=$(curl --silent --output /tmp/oversized-response --write-out '%{http_code}' -H 'Content-Type: application/json' --data-binary @/tmp/oversized-request.json http://localhost:3000/api/submit)
+          if [ "$oversized_status" != "413" ] || ! grep -q 'too large' /tmp/oversized-response; then
+            echo "Expected a safe JSON 413 response for oversized JSON, got $oversized_status"
+            cat /tmp/oversized-response
+            exit 1
+          fi
+
+          for attempt in $(seq 1 9); do
+            curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Rate Test","email":"rate@example.com","department":"automation"}' http://localhost:3000/api/submit >/dev/null
+          done
+
+          rate_status=$(curl --silent --output /tmp/rate-limit-response --write-out '%{http_code}' -H 'Content-Type: application/json' -d '{"name":"CI Rate Test","email":"rate@example.com","department":"automation"}' http://localhost:3000/api/submit)
+          if [ "$rate_status" != "429" ]; then
+            echo "Expected rate-limit status 429, got $rate_status"
+            cat /tmp/rate-limit-response
+            exit 1
+          fi
+
+          if ! curl --silent --head http://localhost:3000/healthz >/dev/null; then
+            echo "Frontend health endpoint became unavailable"
+            exit 1
+          fi

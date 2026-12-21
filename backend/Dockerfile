@@ -1,18 +1,18 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Copy requirements first for better caching
+RUN groupadd --system app && useradd --system --gid app --create-home app
+
 COPY requirements.txt .
+RUN pip install --no-cache-dir --no-compile -r requirements.txt
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+COPY --chown=app:app . .
 
-# Copy application code
-COPY . .
+USER app
 
-# Expose port
 EXPOSE 5000
-
-# Start the application
-CMD ["python", "app.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--access-logfile", "-", "app:app"]

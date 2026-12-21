@@ -1,48 +1,57 @@
 const express = require('express');
 const axios = require('axios');
 const path = require('path');
-const cors = require('cors');
+const { mapBackendResponse, mapBackendError } = require('./backend-errors');
+const { mapRequestError } = require('./request-errors');
+const { createRateLimiter } = require('./rate-limiter');
 
 const app = express();
-const DEFAULT_PORT = 3000;
-const PORT = process.env.PORT || DEFAULT_PORT;
-const FLASK_URL = process.env.FLASK_URL || 'http://127.0.0.1:5000'; // local dev
+const PORT = Number(process.env.PORT || 3000);
+const FLASK_URL = process.env.FLASK_URL || 'http://127.0.0.1:5000';
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
+app.disable('x-powered-by');
+app.use(express.json({ limit: '16kb' }));
+app.use(express.urlencoded({ extended: false, limit: '16kb' }));
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Routes
-app.get('/', (req, res) => {
+// Container liveness endpoint; intentionally does not depend on the backend.
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'starter-frontend' });
+});
+
+// Process-local guard with a hard cap on tracked client keys. Multi-replica
+// deployments still require a shared limiter or trusted gateway enforcement.
+const limitSubmissions = createRateLimiter({
+  windowMs: 60 * 1000,
+  limit: 10,
+  maxTrackedClients: 10000
+});
+
+app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.post('/api/submit', async (req, res) => {
+app.post('/api/submit', limitSubmissions, async (req, res) => {
   try {
-    // ✅ match Flask backend route
-    const response = await axios.post(`${FLASK_URL}/submit`, req.body);
-    res.json(response.data);
+    const response = await axios.post(`${FLASK_URL}/submit`, req.body, { timeout: 5000 });
+    const mapped = mapBackendResponse(response);
+    res.status(mapped.status).json(mapped.body);
   } catch (error) {
-    console.error('❌ Error connecting to Flask:', error.message);
-    res.status(500).json({ error: 'Failed to process form' });
+    const mapped = mapBackendError(error);
+    res.status(mapped.status).json(mapped.body);
   }
 });
 
-// ✅ Improved listen with error handling
-const server = app.listen(PORT, () => {
-  console.log(`✅ Frontend server running on port ${PORT}`);
+// Keep parser failures predictable and avoid exposing framework error details.
+app.use((error, _req, res, _next) => {
+  const mapped = mapRequestError(error);
+  res.status(mapped.status).json(mapped.body);
 });
 
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    const newPort = PORT + 1;
-    console.warn(`⚠️ Port ${PORT} in use, retrying on port ${newPort}...`);
-    app.listen(newPort, () => {
-      console.log(`✅ Frontend server now running on port ${newPort}`);
-    });
-  } else {
-    console.error('❌ Server error:', err);
-  }
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Frontend server listening on port ${PORT}`);
+  });
+}
+
+module.exports = app;
