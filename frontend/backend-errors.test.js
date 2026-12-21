@@ -27,3 +27,36 @@ test('maps a network connection failure to 502 Bad Gateway', () => {
 test('maps a timeout reported as ETIMEDOUT to 504', () => {
   assert.equal(mapBackendError({ code: 'ETIMEDOUT' }).status, 504);
 });
+
+test('rejects non-200 success responses and malformed response containers', () => {
+  const unexpectedResponses = [
+    { status: 201, data: { message: 'Form submitted successfully', data: { name: 'Test', department: 'engineering' } } },
+    { status: 204, data: null },
+    null,
+    { status: 200, data: null },
+    { status: 200, data: ['unexpected', 'array'] },
+  ];
+
+  for (const response of unexpectedResponses) {
+    assert.deepEqual(mapBackendResponse(response), {
+      status: 502,
+      body: { error: 'Backend returned an unexpected response.' }
+    });
+  }
+});
+
+test('does not trust malformed validation error containers', () => {
+  const malformedErrors = [
+    { response: { status: 400, data: null } },
+    { response: { status: 400, data: ['name is required'] } },
+    { response: { status: 400, data: { error: ['name is required'] } } },
+    { response: { status: 401, data: { error: 'name is required' } } },
+  ];
+
+  for (const error of malformedErrors) {
+    assert.deepEqual(mapBackendError(error), {
+      status: 502,
+      body: { error: 'Backend unavailable' }
+    });
+  }
+});
