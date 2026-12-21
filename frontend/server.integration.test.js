@@ -69,6 +69,18 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     assert.deepEqual(await response.json(), { status: 'ok', service: 'starter-frontend' });
   });
 
+  await t.test('sets baseline browser security headers on HTTP responses', async () => {
+    const response = await fetch(`${baseUrl}/`);
+    assert.equal(response.status, 200);
+    assert.equal(
+      response.headers.get('content-security-policy'),
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+    );
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
+  });
+
   await t.test('does not trust a spoofed X-Forwarded-For header by default', async () => {
     const response = await fetch(`${baseUrl}/__test/client-ip`, {
       headers: { 'x-forwarded-for': '203.0.113.99' }
