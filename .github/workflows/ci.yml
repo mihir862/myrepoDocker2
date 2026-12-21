@@ -38,6 +38,8 @@ jobs:
         run: docker compose config --quiet
       - name: Build frontend and backend images
         run: docker compose build
+      - name: Run frontend request-error unit tests
+        run: node --test frontend/request-errors.test.js
       - name: Run frontend backend-error unit tests
         run: node --test frontend/backend-errors.test.js
       - name: Run backend API unit tests

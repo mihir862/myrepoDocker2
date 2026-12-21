@@ -2,6 +2,7 @@ const express = require('express');
 const axios = require('axios');
 const path = require('path');
 const { mapBackendError } = require('./backend-errors');
+const { mapRequestError } = require('./request-errors');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -58,6 +59,12 @@ app.post('/api/submit', limitSubmissions, async (req, res) => {
     const mapped = mapBackendError(error);
     res.status(mapped.status).json(mapped.body);
   }
+});
+
+// Keep parser failures predictable and avoid exposing framework error details.
+app.use((error, _req, res, _next) => {
+  const mapped = mapRequestError(error);
+  res.status(mapped.status).json(mapped.body);
 });
 
 app.listen(PORT, '0.0.0.0', () => {
