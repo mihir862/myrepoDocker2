@@ -1,33 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mapBackendError } = require('./backend-errors');
+const { mapBackendResponse, mapBackendError } = require('./backend-errors');
 
-test('preserves a backend HTTP status and response body', () => {
-  const result = mapBackendError({
-    response: { status: 422, data: { error: 'Invalid input' } },
-  });
-  assert.deepEqual(result, {
-    status: 422,
-    body: { error: 'Invalid input' },
-  });
+test('allows only documented success fields from the backend', () => {
+  const result = mapBackendResponse({ status: 200, data: { message: 'Form submitted successfully', data: { name: 'Test User', department: 'engineering', email: 'private@example.com', extra: 'hidden' }, debug: 'hidden' } });
+  assert.deepEqual(result, { status: 200, body: { message: 'Form submitted successfully', data: { name: 'Test User', department: 'engineering' } } });
 });
-
+test('rejects unexpected success response shapes without exposing them', () => {
+  assert.deepEqual(mapBackendResponse({ status: 200, data: { debug: 'internal detail' } }), { status: 502, body: { error: 'Backend returned an unexpected response.' } });
+});
+test('maps a documented backend validation error safely', () => {
+  assert.deepEqual(mapBackendError({ response: { status: 400, data: { error: 'name is required', debug: 'hidden' } } }), { status: 400, body: { error: 'name is required' } });
+});
+test('does not forward unexpected upstream error bodies or statuses', () => {
+  assert.deepEqual(mapBackendError({ response: { status: 500, data: { error: 'secret stack trace' } } }), { status: 502, body: { error: 'Backend unavailable' } });
+});
 test('maps an upstream timeout to 504 Gateway Timeout', () => {
-  const result = mapBackendError({ code: 'ECONNABORTED' });
-  assert.deepEqual(result, {
-    status: 504,
-    body: { error: 'Backend request timed out' },
-  });
+  assert.deepEqual(mapBackendError({ code: 'ECONNABORTED' }), { status: 504, body: { error: 'Backend request timed out' } });
 });
-
 test('maps a network connection failure to 502 Bad Gateway', () => {
-  const result = mapBackendError({ code: 'ECONNREFUSED' });
-  assert.deepEqual(result, {
-    status: 502,
-    body: { error: 'Backend unavailable' },
-  });
+  assert.deepEqual(mapBackendError({ code: 'ECONNREFUSED' }), { status: 502, body: { error: 'Backend unavailable' } });
 });
-
 test('maps a timeout reported as ETIMEDOUT to 504', () => {
   assert.equal(mapBackendError({ code: 'ETIMEDOUT' }).status, 504);
 });
