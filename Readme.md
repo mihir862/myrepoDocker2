@@ -10,6 +10,19 @@ docker compose up --build
 
 Open http://localhost:3000. The Flask service is reachable only inside the Compose network; the host exposes the frontend port.
 
+## Health checks and startup
+
+- `GET /healthz` on the frontend returns `{"status":"ok","service":"starter-frontend"}` and checks frontend liveness only.
+- `GET /` on the backend returns a basic JSON health response; Compose uses it for the backend container healthcheck.
+- Compose waits for the backend healthcheck to pass before starting the frontend.
+- The frontend healthcheck calls its own `/healthz` endpoint. It does not prove that the backend remains available after startup.
+
+Check container status with:
+
+```sh
+docker compose ps
+```
+
 ## API
 
 - `GET /` on the Flask service returns a basic JSON health response.
