@@ -100,9 +100,6 @@ class StarterApiTests(unittest.TestCase):
         self.assertEqual(response.get_json()["data"]["department"], "engineering")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_rejects_non_string_values_for_required_fields(self):
         invalid_values = [None, 123, [], {}, True]
         for field in ("name", "email", "department"):
@@ -149,3 +146,6 @@ if __name__ == "__main__":
             {"name": "Test User", "department": "engineering"},
         )
         self.assertNotIn("internal_note", response.get_json())
+
+if __name__ == "__main__":
+    unittest.main()
