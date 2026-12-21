@@ -15,10 +15,12 @@ function listen(server) {
 function close(server) {
   return new Promise((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
+    // All requests have completed before cleanup; close lingering keep-alive sockets.
+    server.closeAllConnections?.();
   });
 }
 
-test('Express HTTP integration: health, validation, proxy allowlist and safe errors', async (t) => {
+test('Express HTTP integration: health, validation, proxy allowlist and safe errors', { timeout: 30_000 }, async (t) => {
   const backend = http.createServer((req, res) => {
     let body = '';
     req.setEncoding('utf8');
@@ -52,9 +54,11 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
   const baseUrl = `http://127.0.0.1:${frontendPort}`;
 
   t.after(async () => {
-    await close(frontend);
-    await close(backend);
-    delete process.env.FLASK_URL;
+    try {
+      await Promise.all([close(frontend), close(backend)]);
+    } finally {
+      delete process.env.FLASK_URL;
+    }
   });
 
   await t.test('serves frontend liveness independently', async () => {
