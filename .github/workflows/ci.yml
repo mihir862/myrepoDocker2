@@ -60,7 +60,4 @@ jobs:
             exit 1
           fi
 
-          curl --fail --silent --show-error \\
-            -H 'Content-Type: application/json' \\
-            -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation"}' \\
-            http://localhost:3000/api/submit
+          curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation"}' http://localhost:3000/api/submit
