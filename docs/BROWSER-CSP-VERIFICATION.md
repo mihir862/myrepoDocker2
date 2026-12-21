@@ -14,19 +14,21 @@ The current GitHub Actions checks validate HTTP response headers and smoke-test 
 - Docker Engine and Docker Compose plugin available.
 - A current stable Chromium-based browser (Chrome or Edge) available.
 - Do not enter real personal information into the form. The starter form is only for test data.
-- **Network exposure caution:** the current Compose frontend port mapping publishes port 3000 on host interfaces by default. Run this only on a trusted, isolated network. Do not run it on a public/shared network or expose it through a router, tunnel, or port-forward.
+- Use the loopback-only override below. Do not start the base Compose file by itself for this browser check: its default `3000:3000` mapping can expose the frontend on host network interfaces.
 
 ## Start the local test instance
 
-From the repository root:
+From the repository root, use both Compose files so the frontend is bound only to localhost:
 
 ```sh
-docker compose config --quiet
-docker compose up --build -d
-docker compose ps
+docker compose -f docker-compose.yml -f compose.browser-local.yml config --quiet
+docker compose -f docker-compose.yml -f compose.browser-local.yml up --build -d
+docker compose -f docker-compose.yml -f compose.browser-local.yml ps
 ```
 
 Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the service is unavailable, stop and inspect local Compose logs; do not change firewall or host-wide settings as part of this check.
+
+The override file `compose.browser-local.yml` changes only the frontend published-port binding to `127.0.0.1:3000:3000`; it does not alter the base Compose file or backend network exposure.
 
 ## Browser checks
 
@@ -61,10 +63,10 @@ Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the 
 
 ## Cleanup
 
-After recording results, stop only this local Compose test stack:
+After recording results, stop only this local Compose test stack, using the same two files:
 
 ```sh
-docker compose down
+docker compose -f docker-compose.yml -f compose.browser-local.yml down
 ```
 
 Do not use volume deletion flags. Do not run this cleanup against a shared or production environment.
@@ -72,9 +74,9 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- Latest reviewed workflow commit before this documentation refresh: `bfc5f268abd4c6301ee213022d8a172d00f49dae`.
-- GitHub Actions run [#150](https://github.com/mihir862/myrepoDocker2/actions/runs/50905724774) completed successfully as a `pull_request` event: dependency audit; Compose validation; frontend/backend image builds; frontend tests; backend API tests; and Compose smoke test all passed.
-- These checks ran on GitHub-hosted CI runners; they do not verify Desktop 1/2, another deployment host, or production behavior.
+- GitHub Actions run [#150](https://github.com/mihir862/myrepoDocker2/actions/runs/50905724774) completed successfully as a `pull_request` event on commit `bfc5f268abd4c6301ee213022d8a172d00f49dae`.
+- Run [#152](https://github.com/mihir862/myrepoDocker2/actions/runs/50906114797) is the CI validation for the subsequent documentation refresh; check its final status before treating that latest head as validated.
+- CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
 - Production edge/TLS verification: **not performed**.
