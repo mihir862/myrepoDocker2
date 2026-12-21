@@ -13,7 +13,7 @@ This document records the next design decisions; it does not enable public acces
 - The current rate limiter is in-memory and process-local.
 - The application does not currently persist submissions.
 - No authentication or authorization layer is configured.
-- CI validates builds, tests, and smoke-test behavior.
+- CI validates builds, tests, and smoke-test behavior. Push CI #241 and PR CI #242 passed on PR head `16616654b316681e333b7c589594247d8a75092a`; see the run links in the browser verification runbook. These GitHub-hosted runs do not constitute browser-engine or Desktop 1/2 verification.
 - Express applies a same-origin Content-Security-Policy (`default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`) plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these headers.
 - Both frontend and backend Compose services run with a read-only root filesystem, all Linux capabilities dropped, no-new-privileges, a bounded writable /tmp, and CPU/memory/PID limits. Both images also run as non-root users.
 
