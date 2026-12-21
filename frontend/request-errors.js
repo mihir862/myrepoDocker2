@@ -13,9 +13,11 @@ function mapRequestError(error) {
     };
   }
 
+  // Unknown middleware failures are server errors, not client input errors.
+  // Keep the response generic so internal details are never exposed.
   return {
-    status: 400,
-    body: { error: 'Invalid request.' }
+    status: 500,
+    body: { error: 'Internal server error.' }
   };
 }
 

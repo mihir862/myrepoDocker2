@@ -16,16 +16,16 @@ test('maps oversized request bodies to 413', () => {
   });
 });
 
-test('maps unknown parser errors to a generic 400 response', () => {
+test('maps unexpected middleware failures to a sanitized 500 response', () => {
   const mapped = mapRequestError({ message: 'sensitive internal detail' });
-  assert.equal(mapped.status, 400);
-  assert.deepEqual(mapped.body, { error: 'Invalid request.' });
+  assert.equal(mapped.status, 500);
+  assert.deepEqual(mapped.body, { error: 'Internal server error.' });
   assert.equal(JSON.stringify(mapped).includes('sensitive'), false);
 });
 
-test('handles a missing error object safely', () => {
+test('handles a missing error object as an internal failure', () => {
   assert.deepEqual(mapRequestError(null), {
-    status: 400,
-    body: { error: 'Invalid request.' }
+    status: 500,
+    body: { error: 'Internal server error.' }
   });
 });
