@@ -2,6 +2,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createRateLimiter } = require('./rate-limiter');
 
+function invokeRequest(middleware, request) {
+  const result = { status: 200, headers: {}, body: null, continued: false };
+  const res = {
+    set(name, value) { result.headers[name] = value; return this; },
+    status(code) { result.status = code; return this; },
+    json(body) { result.body = body; return this; }
+  };
+  middleware(request, res, () => { result.continued = true; });
+  return result;
+}
+
 function invoke(middleware, ip) {
   const result = { status: 200, headers: {}, body: null, continued: false };
   const res = {
@@ -93,4 +104,16 @@ test('rounds Retry-After up for partial seconds', () => {
   assert.equal(invoke(limiter, 'client-a').headers['Retry-After'], '2');
   now = 1499;
   assert.equal(invoke(limiter, 'client-a').headers['Retry-After'], '1');
+});
+
+test('uses the socket address when the request IP is unavailable', () => {
+  const limiter = createRateLimiter({ windowMs: 1000, limit: 1, maxTrackedClients: 2, now: () => 0 });
+  assert.equal(invokeRequest(limiter, { socket: { remoteAddress: 'socket-client' } }).continued, true);
+  assert.equal(invokeRequest(limiter, { socket: { remoteAddress: 'socket-client' } }).status, 429);
+});
+
+test('uses a stable fallback key when no client address is available', () => {
+  const limiter = createRateLimiter({ windowMs: 1000, limit: 1, maxTrackedClients: 2, now: () => 0 });
+  assert.equal(invokeRequest(limiter, {}).continued, true);
+  assert.equal(invokeRequest(limiter, {}).status, 429);
 });
