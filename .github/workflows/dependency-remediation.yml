@@ -39,7 +39,7 @@ jobs:
       - name: Run backend API unit tests
         run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
       - name: Upload verified lockfile for audit trail
-        if: always()
+        if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: npm-lockfile-remediation
