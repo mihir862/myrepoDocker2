@@ -21,6 +21,20 @@ class StarterApiTests(unittest.TestCase):
         response = self.client.post("/submit", json={"name": "Test"})
         self.assertEqual(response.status_code, 400)
 
+    def test_rejects_invalid_email(self):
+        response = self.client.post(
+            "/submit",
+            json={"name": "Test User", "email": "not-an-email", "department": "engineering"},
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_rejects_oversized_field(self):
+        response = self.client.post(
+            "/submit",
+            json={"name": "N" * 101, "email": "test@example.com", "department": "engineering"},
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_accepts_valid_submission(self):
         response = self.client.post(
             "/submit",
