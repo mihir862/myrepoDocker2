@@ -9,8 +9,11 @@ test('allows only documented success fields from the backend', () => {
 test('rejects unexpected success response shapes without exposing them', () => {
   assert.deepEqual(mapBackendResponse({ status: 200, data: { debug: 'internal detail' } }), { status: 502, body: { error: 'Backend returned an unexpected response.' } });
 });
-test('maps a documented backend validation error safely', () => {
+test('maps an allowlisted backend validation error safely', () => {
   assert.deepEqual(mapBackendError({ response: { status: 400, data: { error: 'name is required', debug: 'hidden' } } }), { status: 400, body: { error: 'name is required' } });
+});
+test('does not forward arbitrary upstream validation text', () => {
+  assert.deepEqual(mapBackendError({ response: { status: 400, data: { error: 'secret stack trace' } } }), { status: 502, body: { error: 'Backend unavailable' } });
 });
 test('does not forward unexpected upstream error bodies or statuses', () => {
   assert.deepEqual(mapBackendError({ response: { status: 500, data: { error: 'secret stack trace' } } }), { status: 502, body: { error: 'Backend unavailable' } });
