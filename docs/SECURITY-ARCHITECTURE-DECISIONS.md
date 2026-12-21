@@ -27,7 +27,7 @@ Resource limits (256 MiB and 1 CPU per service) are starter defaults and must be
 
 ### Network exposure note
 
-Compose currently publishes the frontend as `3000:3000`. Docker normally binds this published port on all host interfaces, so a host on an untrusted or shared network may make the frontend reachable beyond localhost. Before running it on such a host, either bind the port explicitly to loopback (`127.0.0.1:3000:3000`) when local-only access is intended, or put it behind an approved firewall/reverse proxy with TLS and access controls. The backend has no host-published port and is attached only to the Compose application network.
+The base Compose configuration publishes the frontend as `3000:3000`. Docker normally binds this published port on all host interfaces, so do not use the base file alone on an untrusted or shared network. For the documented local browser check, combine it with `compose.browser-local.yml`, which replaces the port list with `127.0.0.1:3000:3000`; CI asserts this merged binding. Any shared/public exposure requires a separately approved firewall/reverse proxy with TLS and access controls. The backend has no host-published port and is attached only to the Compose application network.
 
 ## Decisions required before production use
 
