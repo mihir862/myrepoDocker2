@@ -72,8 +72,8 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- Latest PR #2 head: `c8086ec7deab2d9805642cdda5409aa71b4f6706`.
-- Latest GitHub Actions run [50904804885](https://github.com/mihir862/myrepoDocker2/actions/runs/50904804885): dependency audit, Compose validation, frontend/backend image builds, frontend tests, backend API tests, and Compose smoke test all passed.
+- Latest reviewed workflow commit before this documentation refresh: `bfc5f268abd4c6301ee213022d8a172d00f49dae`.
+- GitHub Actions run [#150](https://github.com/mihir862/myrepoDocker2/actions/runs/50905724774) completed successfully as a `pull_request` event: dependency audit; Compose validation; frontend/backend image builds; frontend tests; backend API tests; and Compose smoke test all passed.
 - These checks ran on GitHub-hosted CI runners; they do not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
