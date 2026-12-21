@@ -42,6 +42,8 @@ jobs:
         run: node --test frontend/request-errors.test.js
       - name: Run frontend backend-error unit tests
         run: node --test frontend/backend-errors.test.js
+      - name: Run frontend rate-limiter unit tests
+        run: node --test frontend/rate-limiter.test.js
       - name: Run backend API unit tests
         run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
       - name: Smoke-test running frontend and backend
