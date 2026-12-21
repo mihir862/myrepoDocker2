@@ -11,24 +11,27 @@ The current GitHub Actions checks validate HTTP response headers and smoke-test 
 
 - Use a disposable local checkout of the reviewed PR branch.
 - Use a local development machine or isolated test VM; do not point this procedure at a production service.
-- Docker Engine and Docker Compose plugin available.
+- Docker Engine and Docker Compose plugin **v2.24.4 or newer** are required because the override uses Compose's `!override` tag to replace, not append to, the base port list.
 - A current stable Chromium-based browser (Chrome or Edge) available.
 - Do not enter real personal information into the form. The starter form is only for test data.
 - Use the loopback-only override below. Do not start the base Compose file by itself for this browser check: its default `3000:3000` mapping can expose the frontend on host network interfaces.
 
 ## Start the local test instance
 
-From the repository root, use both Compose files so the frontend is bound only to localhost:
+From the repository root, use both Compose files. First inspect the merged port configuration; it must contain exactly one frontend published-port entry with host IP `127.0.0.1`:
 
 ```sh
-docker compose -f docker-compose.yml -f compose.browser-local.yml config --quiet
+docker compose version
+docker compose -f docker-compose.yml -f compose.browser-local.yml config
 docker compose -f docker-compose.yml -f compose.browser-local.yml up --build -d
 docker compose -f docker-compose.yml -f compose.browser-local.yml ps
 ```
 
+If the rendered configuration shows any frontend port binding other than `127.0.0.1:3000->3000/tcp`, stop and do not start the stack. CI independently asserts that the merged frontend port list contains exactly the loopback binding.
+
 Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the service is unavailable, stop and inspect local Compose logs; do not change firewall or host-wide settings as part of this check.
 
-The override file `compose.browser-local.yml` changes only the frontend published-port binding to `127.0.0.1:3000:3000`; it does not alter the base Compose file or backend network exposure.
+The override file `compose.browser-local.yml` uses Compose `!override` so it replaces the base frontend port list with only `127.0.0.1:3000:3000`; it does not alter the base Compose file or backend network exposure.
 
 ## Browser checks
 
@@ -48,6 +51,7 @@ The override file `compose.browser-local.yml` changes only the frontend publishe
 
 ## Pass criteria
 
+- The merged Compose configuration publishes the frontend only on `127.0.0.1:3000`.
 - All four response headers are present with the expected values on the document response.
 - Same-origin CSS and JavaScript load and execute.
 - No required application resource is blocked by CSP.
@@ -75,15 +79,7 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- GitHub Actions run [#150](https://github.com/mihir862/myrepoDocker2/actions/runs/50905724774) completed successfully as a `pull_request` event on commit `bfc5f268abd4c6301ee213022d8a172d00f49dae`.
-- GitHub Actions run [#152](https://github.com/mihir862/myrepoDocker2/actions/runs/50906114797) completed successfully on commit `c99bd0f9896313ceef6d34cdc67179dbeb4c0a5c`.
-- GitHub Actions run [#156](https://github.com/mihir862/myrepoDocker2/actions/runs/50906312745) completed successfully on commit `2d3fe5f77d555456d29fd2db53d4c1f2fb4c434d`.
-- GitHub Actions run [#160](https://github.com/mihir862/myrepoDocker2/actions/runs/50906574600) completed successfully on commit `8765c31f1e1364f87661caffd5fd76bafb7b449d`.
-- GitHub Actions run [#162](https://github.com/mihir862/myrepoDocker2/actions/runs/50906799351) completed successfully on commit `661c3fac328a513e81420f1c43042840df936d7a`.
-- GitHub Actions run [#163](https://github.com/mihir862/myrepoDocker2/actions/runs/50907212654) completed successfully on commit `f36635717dfe20f3f09b17c1eccecee7094b157f`.
-- GitHub Actions run [#166](https://github.com/mihir862/myrepoDocker2/actions/runs/50907549869) completed successfully on PR head `34b5cc089faa6496f4dfbb22a9a08b1cb863fbc3`: dependency audit, Compose validation, frontend/backend image builds, frontend/backend tests, and smoke test.
-- GitHub Actions run [#168](https://github.com/mihir862/myrepoDocker2/actions/runs/50907775296) completed successfully for the branch push at PR head `d0f98084b149eb43e598746e0b50efdea5d1a98f`.
-- GitHub Actions run [#169](https://github.com/mihir862/myrepoDocker2/actions/runs/50907781057) completed successfully for pull-request validation associated with PR head `d0f98084b149eb43e598746e0b50efdea5d1a98f`.
+- Latest PR CI run [#188](https://github.com/mihir862/myrepoDocker2/actions/runs/50911223729) and push CI run [#186](https://github.com/mihir862/myrepoDocker2/actions/runs/50911218809) passed on the preceding PR head `43c1d0d9e9cccf8fb89f6b638fa6999afcf9a582`; the current override hardening change requires fresh CI.
 - CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
