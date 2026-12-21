@@ -7,7 +7,7 @@ on:
       - ".github/workflows/dependency-remediation.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   remediate-lockfile:
@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Check out isolated starter branch
         uses: actions/checkout@v4
+        with:
+          ref: devops-ai-dashboard-safe-starter
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -30,7 +32,24 @@ jobs:
       - name: Re-run security audit
         working-directory: frontend
         run: npm audit --audit-level=high
-      - name: Upload proposed lockfile for review
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build frontend and backend images
+        run: docker compose build
+      - name: Run backend API unit tests
+        run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
+      - name: Commit verified lockfile to isolated branch
+        run: |
+          if git diff --quiet -- frontend/package-lock.json; then
+            echo "Lockfile is already current; no commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/package-lock.json
+          git commit -m "fix: remediate frontend dependency vulnerabilities"
+          git push origin HEAD:devops-ai-dashboard-safe-starter
+      - name: Upload verified lockfile for audit trail
         if: always()
         uses: actions/upload-artifact@v4
         with:
