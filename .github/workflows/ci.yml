@@ -16,3 +16,5 @@ jobs:
         run: docker compose config --quiet
       - name: Build frontend and backend images
         run: docker compose build
+      - name: Run backend API unit tests
+        run: docker compose run --rm backend python -m unittest discover -s . -p 'test_*.py'
