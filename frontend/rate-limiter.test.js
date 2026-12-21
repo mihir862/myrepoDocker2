@@ -32,6 +32,16 @@ test('returns 429 and Retry-After after the client limit is reached', () => {
   assert.equal(result.continued, false);
 });
 
+test('expires a request exactly at the window boundary', () => {
+  let now = 0;
+  const limiter = createRateLimiter({ windowMs: 1000, limit: 1, maxTrackedClients: 2, now: () => now });
+  assert.equal(invoke(limiter, 'client-a').continued, true);
+  now = 1000;
+  const boundaryRequest = invoke(limiter, 'client-a');
+  assert.equal(boundaryRequest.status, 200);
+  assert.equal(boundaryRequest.continued, true);
+});
+
 test('removes expired client entries when capacity is reached', () => {
   let now = 0;
   const limiter = createRateLimiter({ windowMs: 100, limit: 5, maxTrackedClients: 1, now: () => now });
