@@ -49,6 +49,8 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
   const backendPort = await listen(backend);
   process.env.FLASK_URL = `http://127.0.0.1:${backendPort}`;
   const app = require('./server');
+  // Test the default Express proxy-trust boundary without changing production settings.
+  app.get('/__test/client-ip', (req, res) => res.json({ ip: req.ip }));
   const frontend = http.createServer(app);
   const frontendPort = await listen(frontend);
   const baseUrl = `http://127.0.0.1:${frontendPort}`;
@@ -65,6 +67,14 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     const response = await fetch(`${baseUrl}/healthz`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { status: 'ok', service: 'starter-frontend' });
+  });
+
+  await t.test('does not trust a spoofed X-Forwarded-For header by default', async () => {
+    const response = await fetch(`${baseUrl}/__test/client-ip`, {
+      headers: { 'x-forwarded-for': '203.0.113.99' }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ip: '127.0.0.1' });
   });
 
   await t.test('proxies submissions and allowlists response fields', async () => {
