@@ -5,12 +5,12 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- GitHub Actions runs [#184](https://github.com/mihir862/myrepoDocker2/actions/runs/50910948039) (branch push) and [#185](https://github.com/mihir862/myrepoDocker2/actions/runs/50910951702) (pull-request validation) passed on PR head `341b9a5ffdc802a69394c12e8301a26ea8f71bb6`: dependency audit, Compose validation, frontend/backend image builds, frontend/backend tests, and smoke tests. These CI results do not replace browser verification.
+- GitHub Actions PR run [#193](https://github.com/mihir862/myrepoDocker2/actions/runs/50911765570) and push run [#192](https://github.com/mihir862/myrepoDocker2/actions/runs/50911760355) passed on PR head `0775822df716d895bbcf192eb1e06f13821153fe`: dependency audit, Compose validation, loopback-only merged browser-test port assertion, frontend/backend image builds, frontend/backend tests, and smoke tests. These CI results do not replace browser verification.
 - Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. Browser-rendered verification on supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
 - The backend port is not published to the host; it is exposed on the Compose application network.
-- The frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. This must be reviewed before using a shared or untrusted network; the browser test override binds only to loopback.
+- The base Compose frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. Do not use the base mapping on a shared or untrusted network without an approved exposure design; the browser-test override replaces it with a loopback-only binding.
 - Frontend `/healthz` is a liveness check; it does not prove backend readiness after startup.
 - The application has no authentication/authorization and does not persist submissions.
 - The rate limiter is process-local, resets on restart, and is not shared across replicas.
