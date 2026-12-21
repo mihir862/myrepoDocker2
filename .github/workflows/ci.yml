@@ -49,6 +49,11 @@ jobs:
         run: npm ci
       - name: Validate Compose configuration
         run: docker compose config --quiet
+      - name: Validate browser override is loopback-only
+        run: |
+          set -eu
+          docker compose -f docker-compose.yml -f compose.browser-local.yml config --format json > /tmp/browser-compose.json
+          python -c 'import json; c=json.load(open("/tmp/browser-compose.json")); p=c["services"]["frontend"]["ports"]; expected=[{"mode":"ingress","target":3000,"published":"3000","protocol":"tcp","host_ip":"127.0.0.1"}]; assert p == expected, f"Expected only loopback port binding, got: {p}"'
       - name: Build frontend and backend images
         run: docker compose build
       - name: Run frontend unit tests (isolated diagnostics)
