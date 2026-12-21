@@ -128,3 +128,14 @@ test('does not count a request rejected at capacity against the client window', 
   now = 1000;
   assert.equal(invoke(limiter, 'client-c').continued, true);
 });
+
+test('returns a generic busy response when client tracking is at capacity', () => {
+  const limiter = createRateLimiter({ windowMs: 1000, limit: 5, maxTrackedClients: 1, now: () => 0 });
+  assert.equal(invoke(limiter, 'client-a').continued, true);
+  const overflow = invoke(limiter, 'client-b');
+  assert.equal(overflow.status, 503);
+  assert.deepEqual(overflow.body, {
+    error: 'Submission service is temporarily busy. Please try again later.'
+  });
+  assert.equal(overflow.continued, false);
+});
