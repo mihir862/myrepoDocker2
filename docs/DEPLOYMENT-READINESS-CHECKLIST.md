@@ -7,7 +7,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 - GitHub Actions on the current branch have passed Compose validation, image builds, frontend tests, backend tests, smoke tests, and frontend dependency audit.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
-- Frontend and backend Compose services specify non-root users, read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
+- Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
 - The backend port is not published to the host; it is exposed on the Compose application network.
 - The frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. This must be reviewed before using a shared or untrusted network.
 - Frontend `/healthz` is a liveness check; it does not prove backend readiness after startup.
@@ -23,6 +23,7 @@ CI success proves the tested behavior on GitHub Actions runners only. It does no
 - [ ] Select an identity provider only after audience and existing organizational identity options are known.
 - [ ] Define route-level permissions and account lifecycle (provisioning, removal, recovery, MFA where applicable).
 - [ ] Decide whether submissions should be stored at all.
+- [ ] Before collecting real user data, approve and display a privacy notice covering purpose, fields collected, recipients/processors, retention/deletion, contact/rights route, and the current no-persistence behavior. Have the responsible privacy/legal owner review the wording.
 - [ ] If stored, approve minimum fields, data owner, access roles, privacy notice, retention/deletion, backup, and restore requirements.
 
 **Blocker:** Do not implement authentication, persistence, or expose the service publicly until these decisions are approved.
@@ -32,6 +33,8 @@ CI success proves the tested behavior on GitHub Actions runners only. It does no
 - [ ] Decide the intended exposure boundary (localhost, private network, or public edge).
 - [ ] For local-only use, bind the frontend to loopback (for example, `127.0.0.1:3000:3000`) in an approved deployment override; do not silently change the shared baseline.
 - [ ] For shared/public access, approve a TLS-terminating reverse proxy or gateway, firewall rules, allowed hosts/origins, request limits, and access controls.
+- [ ] Add and test explicit browser security headers (at minimum a suitable Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`, and frame protection such as CSP `frame-ancestors`); validate the policy against the actual frontend assets before enforcing it.
+- [ ] Enable HSTS only after HTTPS is correctly deployed and certificate/redirect behavior is verified.
 - [ ] Keep Flask reachable only from the application/service network; do not publish port 5000.
 - [ ] If behind a proxy, trust only known proxy hops and test forwarded-header spoofing.
 - [ ] Verify DNS, TLS certificate renewal, inbound rules, and external reachability from an authorized test location.
