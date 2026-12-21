@@ -61,3 +61,19 @@ jobs:
           fi
 
           curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation"}' http://localhost:3000/api/submit
+
+          for attempt in $(seq 1 9); do
+            curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Rate Test","email":"rate@example.com","department":"automation"}' http://localhost:3000/api/submit >/dev/null
+          done
+
+          rate_status=$(curl --silent --output /tmp/rate-limit-response --write-out '%{http_code}' -H 'Content-Type: application/json' -d '{"name":"CI Rate Test","email":"rate@example.com","department":"automation"}' http://localhost:3000/api/submit)
+          if [ "$rate_status" != "429" ]; then
+            echo "Expected rate-limit status 429, got $rate_status"
+            cat /tmp/rate-limit-response
+            exit 1
+          fi
+
+          if ! curl --silent --head http://localhost:3000/healthz >/dev/null; then
+            echo "Frontend health endpoint became unavailable"
+            exit 1
+          fi
