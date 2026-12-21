@@ -22,8 +22,9 @@ Use one copy of this record per browser and per tested commit. Keep the record i
 ## Preconditions and isolation
 
 - [ ] Disposable checkout of the recorded commit.
-- [ ] Compose configuration validated with both base and loopback override files.
-- [ ] Frontend published only on `127.0.0.1:3000`.
+- [ ] Docker Compose plugin v2.24.4 or newer.
+- [ ] Merged Compose configuration validated with both base and loopback override files.
+- [ ] Merged frontend port list contains exactly one binding: host IP `127.0.0.1`, host port `3000`, container port `3000`.
 - [ ] No public tunnel, router port-forward, shared-network exposure, or production endpoint used.
 - [ ] Test data only; no real personal information submitted.
 - [ ] Browser opened in a fresh private/incognito session.
