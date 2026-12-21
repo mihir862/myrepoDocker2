@@ -6,6 +6,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 ## Current verified baseline
 
 - GitHub Actions on the current branch have passed Compose validation, image builds, frontend tests, backend tests, smoke tests, and frontend dependency audit.
+- Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend Compose services specify non-root users, read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
 - The backend port is not published to the host; it is exposed on the Compose application network.
 - The frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. This must be reviewed before using a shared or untrusted network.
