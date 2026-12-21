@@ -26,6 +26,7 @@ Treat every request body and every upstream response as untrusted. Do not log cr
 | Data exposure or retention beyond need | No submission persistence currently exists; success response omits email | If storage is introduced, approve minimum fields, access roles, retention/deletion, backups, and privacy notice first. |
 | Backend direct access | Compose design keeps backend internal-only | Verify deployed network/security-group rules; do not publish backend port. |
 | Compromised dependencies or build drift | Lockfile-based install, dependency audit, pinned workflow actions, Dependabot | Review update PRs and audit findings; CI success is not a substitute for runtime patching. |
+| Container escape or excessive container privilege | Frontend and backend run as non-root users | Compose does not yet enforce a read-only root filesystem, drop Linux capabilities, or set resource limits; validate compatibility and add least-privilege runtime settings before deployment. |
 | Availability / false health signal | Frontend /healthz endpoint | It checks frontend liveness only, not backend readiness. Add a separate readiness check if orchestration needs dependency health. |
 
 ## Deployment prerequisites
