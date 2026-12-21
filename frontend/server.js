@@ -1,6 +1,7 @@
 const express = require('express');
 const axios = require('axios');
 const path = require('path');
+const { mapBackendError } = require('./backend-errors');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -54,8 +55,8 @@ app.post('/api/submit', limitSubmissions, async (req, res) => {
     const response = await axios.post(`${FLASK_URL}/submit`, req.body, { timeout: 5000 });
     res.status(response.status).json(response.data);
   } catch (error) {
-    const status = error.response?.status || 502;
-    res.status(status).json(error.response?.data || { error: 'Backend unavailable' });
+    const mapped = mapBackendError(error);
+    res.status(mapped.status).json(mapped.body);
   }
 });
 
