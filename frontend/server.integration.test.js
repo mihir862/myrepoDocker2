@@ -69,6 +69,18 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     assert.deepEqual(await response.json(), { status: 'ok', service: 'starter-frontend' });
   });
 
+  await t.test('serves form controls with explicit accessible labels', async () => {
+    const response = await fetch(baseUrl + '/');
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes('<label class="field-label" for="name">Full Name'));
+    assert.ok(html.includes('<input id="name" type="text"'));
+    assert.ok(html.includes('<label class="field-label" for="email">Email'));
+    assert.ok(html.includes('<input id="email" type="email"'));
+    assert.ok(html.includes('<label class="field-label" for="department">Department'));
+    assert.ok(html.includes('<select id="department"'));
+  });
+
   await t.test('sets baseline browser security headers on HTTP responses', async () => {
     const response = await fetch(`${baseUrl}/`);
     assert.equal(response.status, 200);
