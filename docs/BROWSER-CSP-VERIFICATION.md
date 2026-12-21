@@ -39,7 +39,8 @@ Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the 
 3. In Network, confirm `style.css` and `script.js` load successfully from the same origin. Check that no unexpected third-party script, stylesheet, font, image, frame, or API request is required by the page.
 4. In **Console**, reload and confirm there are no CSP violations and no JavaScript errors caused by blocked resources.
 5. Confirm the page renders, form controls are usable, keyboard focus is visible, and browser-native required-field validation works. Do not submit real data.
-6. Repeat in the other supported browser/version selected by the project owner. Record browser name/version, OS, test date, and any console/network errors.
+6. Inspect the form's accessible names with the browser accessibility pane or an accessibility audit. Each input and select should have a persistent visible label or an appropriate programmatic label; a placeholder alone is not a sufficient label. **Known source-review finding:** the current form uses placeholders without associated labels, so record this as an accessibility issue rather than misclassifying it as a CSP failure.
+7. Repeat in the other supported browser/version selected by the project owner. Record browser name/version, OS, test date, and any console/network/accessibility findings.
 
 ## Pass criteria
 
@@ -48,6 +49,7 @@ Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the 
 - No required application resource is blocked by CSP.
 - No CSP violation or relevant browser-console error appears during the basic page load and interaction check.
 - Results are recorded separately for each tested browser.
+- Accessibility findings are recorded separately; the known missing-label issue must not be marked as passed until corrected and retested.
 
 ## Failure handling
 
