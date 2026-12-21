@@ -6,6 +6,16 @@ services:
     environment:
       - FLASK_URL=http://backend:5000
       - NODE_ENV=production
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    pids_limit: 100
+    mem_limit: 256m
+    cpus: 1.0
     depends_on:
       backend:
         condition: service_healthy
@@ -24,6 +34,16 @@ services:
       - "5000"
     environment:
       - FLASK_DEBUG=0
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    pids_limit: 100
+    mem_limit: 256m
+    cpus: 1.0
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=3)"]
       interval: 30s
