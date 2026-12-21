@@ -14,6 +14,7 @@ The current GitHub Actions checks validate HTTP response headers and smoke-test 
 - Docker Engine and Docker Compose plugin available.
 - A current stable Chromium-based browser (Chrome or Edge) available.
 - Do not enter real personal information into the form. The starter form is only for test data.
+- **Network exposure caution:** the current Compose frontend port mapping publishes port 3000 on host interfaces by default. Run this only on a trusted, isolated network. Do not run it on a public/shared network or expose it through a router, tunnel, or port-forward.
 
 ## Start the local test instance
 
@@ -39,7 +40,7 @@ Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the 
 3. In Network, confirm `style.css` and `script.js` load successfully from the same origin. Check that no unexpected third-party script, stylesheet, font, image, frame, or API request is required by the page.
 4. In **Console**, reload and confirm there are no CSP violations and no JavaScript errors caused by blocked resources.
 5. Confirm the page renders, form controls are usable, keyboard focus is visible, and browser-native required-field validation works. Do not submit real data.
-6. Inspect the form's accessible names with the browser accessibility pane or an accessibility audit. The Full Name, Email, and Department controls now have visible labels associated with their input/select IDs in the reviewed source. Confirm those labels are exposed as the controls' accessible names in the browser; source markup alone is not browser verification.
+6. Inspect the form's accessible names with the browser accessibility pane or an accessibility audit. The Full Name, Email, and Department controls have visible labels associated with their input/select IDs in the reviewed source. Confirm those labels are exposed as the controls' accessible names in the browser; source markup alone is not browser verification.
 7. Repeat in the other supported browser/version selected by the project owner. Record browser name/version, OS, test date, and any console/network/accessibility findings.
 
 ## Pass criteria
@@ -71,7 +72,9 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- GitHub Actions run [50904357855](https://github.com/mihir862/myrepoDocker2/actions/runs/50904357855) on commit `89b03f1f070afda34d862603d9887987e9695370`: dependency audit, Compose validation, image builds, frontend tests, backend tests, and Compose smoke test all passed.
+- Latest PR #2 head: `c8086ec7deab2d9805642cdda5409aa71b4f6706`.
+- Latest GitHub Actions run [50904804885](https://github.com/mihir862/myrepoDocker2/actions/runs/50904804885): dependency audit, Compose validation, frontend/backend image builds, frontend tests, backend API tests, and Compose smoke test all passed.
+- These checks ran on GitHub-hosted CI runners; they do not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
 - Production edge/TLS verification: **not performed**.
