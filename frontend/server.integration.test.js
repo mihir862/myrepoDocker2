@@ -56,7 +56,13 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
   const baseUrl = `http://127.0.0.1:${frontendPort}`;
 
   function assertSecurityHeaders(response) {
-    assertSecurityHeaders(response);
+    assert.equal(
+      response.headers.get('content-security-policy'),
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+    );
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
   }
 
   t.after(async () => {
