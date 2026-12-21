@@ -66,7 +66,8 @@ jobs:
             exit 1
           fi
 
-          curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation"}' http://localhost:3000/api/submit
+          submit_response=$(curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"CI Smoke Test","email":"ci@example.com","department":"automation","unexpected":"must-not-be-returned"}' http://localhost:3000/api/submit)
+          printf '%s' "$submit_response" | python -c 'import json,sys; body=json.load(sys.stdin); assert body.get("message") == "Form submitted successfully"; assert body.get("data") == {"name":"CI Smoke Test","department":"automation"}; assert "email" not in body.get("data", {}); assert "unexpected" not in body.get("data", {})'
 
           malformed_status=$(curl --silent --output /tmp/malformed-response --write-out '%{http_code}' -H 'Content-Type: application/json' --data-binary '{invalid-json' http://localhost:3000/api/submit)
           if [ "$malformed_status" != "400" ] || ! grep -q 'invalid JSON' /tmp/malformed-response; then
