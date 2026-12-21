@@ -5,7 +5,9 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [devops-ai-dashboard-safe-starter]
+    branches:
+      - devops-ai-dashboard-safe-starter
+      - security/browser-headers-tests
 
 permissions:
   contents: read
