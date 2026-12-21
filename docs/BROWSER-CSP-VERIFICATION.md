@@ -44,6 +44,7 @@ The override file `compose.browser-local.yml` changes only the frontend publishe
 5. Confirm the page renders, form controls are usable, keyboard focus is visible, and browser-native required-field validation works. Do not submit real data.
 6. Inspect the form's accessible names with the browser accessibility pane or an accessibility audit. The Full Name, Email, and Department controls have visible labels associated with their input/select IDs in the reviewed source. Confirm those labels are exposed as the controls' accessible names in the browser; source markup alone is not browser verification.
 7. Repeat in the other supported browser/version selected by the project owner. Record browser name/version, OS, test date, and any console/network/accessibility findings.
+8. Record each browser's results in [BROWSER-VERIFICATION-EVIDENCE-TEMPLATE.md](BROWSER-VERIFICATION-EVIDENCE-TEMPLATE.md). Keep the result as **Not run** until a human tester actually completes the checks.
 
 ## Pass criteria
 
@@ -75,7 +76,9 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 
 - HTTP integration assertions: covered by the frontend integration test.
 - GitHub Actions run [#150](https://github.com/mihir862/myrepoDocker2/actions/runs/50905724774) completed successfully as a `pull_request` event on commit `bfc5f268abd4c6301ee213022d8a172d00f49dae`.
-- Run [#152](https://github.com/mihir862/myrepoDocker2/actions/runs/50906114797) is the CI validation for the subsequent documentation refresh; check its final status before treating that latest head as validated.
+- GitHub Actions run [#152](https://github.com/mihir862/myrepoDocker2/actions/runs/50906114797) completed successfully on commit `c99bd0f9896313ceef6d34cdc67179dbeb4c0a5c`.
+- GitHub Actions run [#156](https://github.com/mihir862/myrepoDocker2/actions/runs/50906312745) completed successfully on commit `2d3fe5f77d555456d29fd2db53d4c1f2fb4c434d`: dependency audit, Compose validation, image builds, frontend/backend tests, and smoke test.
+- The evidence-template documentation added after run #156 still needs its own CI result.
 - CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
