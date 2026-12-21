@@ -5,7 +5,8 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- GitHub Actions on the current branch have passed Compose validation, image builds, frontend tests, backend tests, smoke tests, and frontend dependency audit.
+- GitHub Actions on the browser-security branch passed Compose validation, image builds, frontend tests, backend tests, smoke tests, and frontend dependency audit (run `50901978905`, commit `d33f4b6`).
+- Express now emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. Browser-rendered verification on supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
 - The backend port is not published to the host; it is exposed on the Compose application network.
