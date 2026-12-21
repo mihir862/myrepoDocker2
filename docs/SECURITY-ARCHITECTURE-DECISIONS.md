@@ -99,3 +99,10 @@ Before real users or sensitive data:
 ## Open questions
 
 The first blocking decision is whether the application is internal-only, public-facing, or mixed. The identity provider and persistence requirements should be selected only after that audience is known.
+
+
+## Container image and dependency review
+
+Source review confirms that the frontend image runs as the unprivileged `node` user and the backend image runs as the unprivileged `app` user. This complements the Compose read-only filesystem, dropped capabilities, no-new-privileges setting, and resource limits; it is a source-level configuration review, not a runtime host verification.
+
+The frontend application no longer imports or enables CORS middleware, but `frontend/package.json` still declares the `cors` package. Treat this as dependency hygiene: remove it in a separate, tested dependency-only change after confirming no other code path relies on it. No dependency or runtime behavior was changed by this review.
