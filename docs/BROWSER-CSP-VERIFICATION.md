@@ -1,6 +1,6 @@
 # Browser CSP Verification Runbook
 
-Status: **Prepared; execution pending**  
+Status: **Prepared; browser execution pending**  
 Scope: local, non-production verification of the starter frontend's current same-origin policy. This runbook does not deploy the application or change runtime configuration.
 
 ## Why this is separate from CI
@@ -39,7 +39,7 @@ Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the 
 3. In Network, confirm `style.css` and `script.js` load successfully from the same origin. Check that no unexpected third-party script, stylesheet, font, image, frame, or API request is required by the page.
 4. In **Console**, reload and confirm there are no CSP violations and no JavaScript errors caused by blocked resources.
 5. Confirm the page renders, form controls are usable, keyboard focus is visible, and browser-native required-field validation works. Do not submit real data.
-6. Inspect the form's accessible names with the browser accessibility pane or an accessibility audit. Each input and select should have a persistent visible label or an appropriate programmatic label; a placeholder alone is not a sufficient label. **Known source-review finding:** the current form uses placeholders without associated labels, so record this as an accessibility issue rather than misclassifying it as a CSP failure.
+6. Inspect the form's accessible names with the browser accessibility pane or an accessibility audit. The Full Name, Email, and Department controls now have visible labels associated with their input/select IDs in the reviewed source. Confirm those labels are exposed as the controls' accessible names in the browser; source markup alone is not browser verification.
 7. Repeat in the other supported browser/version selected by the project owner. Record browser name/version, OS, test date, and any console/network/accessibility findings.
 
 ## Pass criteria
@@ -48,8 +48,8 @@ Confirm the frontend reports healthy at `http://127.0.0.1:3000/healthz`. If the 
 - Same-origin CSS and JavaScript load and execute.
 - No required application resource is blocked by CSP.
 - No CSP violation or relevant browser-console error appears during the basic page load and interaction check.
+- Each form control exposes its associated visible label as its accessible name.
 - Results are recorded separately for each tested browser.
-- Accessibility findings are recorded separately; the known missing-label issue must not be marked as passed until corrected and retested.
 
 ## Failure handling
 
@@ -71,6 +71,7 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- GitHub Actions run [50902940768](https://github.com/mihir862/myrepoDocker2/actions/runs/50902940768) on commit `ce80aeab3826f2ad34985866811db1eff06aebd2`: dependency audit, Compose validation, image builds, frontend tests, backend tests, and Compose smoke test all passed.
+- GitHub Actions run [50904357855](https://github.com/mihir862/myrepoDocker2/actions/runs/50904357855) on commit `89b03f1f070afda34d862603d9887987e9695370`: dependency audit, Compose validation, image builds, frontend tests, backend tests, and Compose smoke test all passed.
+- Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
 - Production edge/TLS verification: **not performed**.
