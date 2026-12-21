@@ -142,6 +142,15 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     });
     assert.equal(response.status, 400);
     assert.deepEqual(await response.json(), { error: 'Request body contains invalid JSON.' });
+    // Security headers must also survive parser-error responses, not just the
+    // successful document response checked above.
+    assert.equal(
+      response.headers.get('content-security-policy'),
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+    );
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
   });
 
   await t.test('maps oversized JSON to a safe 413 response', async () => {
