@@ -10,13 +10,19 @@
     <div class="container">
         <h1>Submit Your Information</h1>
         <form id="userForm">
-            <input type="text" name="name" placeholder="Full Name" required>
-            <input type="email" name="email" placeholder="Email" required>
-            <select name="department" required>
-                <option value="">Select Department</option>
-                <option value="engineering">Engineering</option>
-                <option value="marketing">Marketing</option>
-            </select>
+            <label class="field-label" for="name">Full Name
+                <input id="name" type="text" name="name" autocomplete="name" required>
+            </label>
+            <label class="field-label" for="email">Email
+                <input id="email" type="email" name="email" autocomplete="email" required>
+            </label>
+            <label class="field-label" for="department">Department
+                <select id="department" name="department" required>
+                    <option value="">Select Department</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="marketing">Marketing</option>
+                </select>
+            </label>
             <button type="submit">Submit</button>
         </form>
     </div>

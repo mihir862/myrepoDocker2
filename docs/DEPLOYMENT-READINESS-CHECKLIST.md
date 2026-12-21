@@ -5,11 +5,12 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- GitHub Actions on the current branch have passed Compose validation, image builds, frontend tests, backend tests, smoke tests, and frontend dependency audit.
+- Latest validated GitHub Actions PR run [#196](https://github.com/mihir862/myrepoDocker2/actions/runs/50912163257) and push run [#195](https://github.com/mihir862/myrepoDocker2/actions/runs/50912156895) passed on source head `3f5e68c45983148abf73e3f1f571d7d658bd3e34`: dependency audit, Compose validation, loopback-only merged browser-test port assertion, frontend/backend image builds, frontend/backend tests, and smoke tests. These CI results do not replace browser verification; this documentation refresh requires its own CI run.
+- Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. Browser-rendered verification on supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
 - The backend port is not published to the host; it is exposed on the Compose application network.
-- The frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. This must be reviewed before using a shared or untrusted network.
+- The base Compose frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. Do not use the base mapping on a shared or untrusted network without an approved exposure design; the browser-test override replaces it with a loopback-only binding.
 - Frontend `/healthz` is a liveness check; it does not prove backend readiness after startup.
 - The application has no authentication/authorization and does not persist submissions.
 - The rate limiter is process-local, resets on restart, and is not shared across replicas.
@@ -33,7 +34,8 @@ CI success proves the tested behavior on GitHub Actions runners only. It does no
 - [ ] Decide the intended exposure boundary (localhost, private network, or public edge).
 - [ ] For local-only use, bind the frontend to loopback (for example, `127.0.0.1:3000:3000`) in an approved deployment override; do not silently change the shared baseline.
 - [ ] For shared/public access, approve a TLS-terminating reverse proxy or gateway, firewall rules, allowed hosts/origins, request limits, and access controls.
-- [ ] Add and test explicit browser security headers (at minimum a suitable Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy`, and frame protection such as CSP `frame-ancestors`); validate the policy against the actual frontend assets before enforcing it.
+- [x] Implement baseline CSP, `X-Content-Type-Options`, `Referrer-Policy`, and frame protection in Express and assert them in HTTP integration tests.
+- [ ] Verify the headers, required assets, CSP console behavior, and accessible names in actual supported browsers and at the intended deployment edge; see the browser verification runbook and evidence template.
 - [ ] Enable HSTS only after HTTPS is correctly deployed and certificate/redirect behavior is verified.
 - [ ] Keep Flask reachable only from the application/service network; do not publish port 5000.
 - [ ] If behind a proxy, trust only known proxy hops and test forwarded-header spoofing.

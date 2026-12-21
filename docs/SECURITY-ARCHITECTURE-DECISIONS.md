@@ -14,6 +14,7 @@ This document records the next design decisions; it does not enable public acces
 - The application does not currently persist submissions.
 - No authentication or authorization layer is configured.
 - CI validates builds, tests, and smoke-test behavior.
+- Express applies a same-origin Content-Security-Policy (`default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`) plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these headers.
 - Both frontend and backend Compose services run with a read-only root filesystem, all Linux capabilities dropped, no-new-privileges, a bounded writable /tmp, and CPU/memory/PID limits. Both images also run as non-root users.
 
 ## Container hardening and dependency review
@@ -75,6 +76,8 @@ If deployed behind a proxy, configure forwarded-IP trust only for known proxy ho
 
 Before real users or sensitive data:
 - Terminate HTTPS at a trusted reverse proxy or gateway.
+- Verify the browser security-header policy against the actual served assets in supported browsers and at the deployment edge; the current static page uses same-origin CSS/JavaScript, but source inspection and HTTP header assertions are not browser verification.
+- Enable HSTS only after HTTPS, certificate renewal, and redirect behavior are verified.
 - Restrict backend reachability to the frontend/service network.
 - Define allowed origins if browser cross-origin access is needed; do not enable permissive CORS by default.
 - Set deployment-specific request, connection, and rate limits.

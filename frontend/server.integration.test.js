@@ -55,6 +55,16 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
   const frontendPort = await listen(frontend);
   const baseUrl = `http://127.0.0.1:${frontendPort}`;
 
+  function assertSecurityHeaders(response) {
+    assert.equal(
+      response.headers.get('content-security-policy'),
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+    );
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
+  }
+
   t.after(async () => {
     try {
       await Promise.all([close(frontend), close(backend)]);
@@ -67,6 +77,30 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     const response = await fetch(`${baseUrl}/healthz`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { status: 'ok', service: 'starter-frontend' });
+  });
+
+  await t.test('serves form controls with explicit accessible labels', async () => {
+    const response = await fetch(baseUrl + '/');
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes('<label class="field-label" for="name">Full Name'));
+    assert.ok(html.includes('<input id="name" type="text"'));
+    assert.ok(html.includes('<label class="field-label" for="email">Email'));
+    assert.ok(html.includes('<input id="email" type="email"'));
+    assert.ok(html.includes('<label class="field-label" for="department">Department'));
+    assert.ok(html.includes('<select id="department"'));
+  });
+
+  await t.test('sets baseline browser security headers on HTTP responses', async () => {
+    const response = await fetch(`${baseUrl}/`);
+    assert.equal(response.status, 200);
+    assert.equal(
+      response.headers.get('content-security-policy'),
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+    );
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
   });
 
   await t.test('does not trust a spoofed X-Forwarded-For header by default', async () => {
@@ -118,6 +152,15 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     });
     assert.equal(response.status, 400);
     assert.deepEqual(await response.json(), { error: 'Request body contains invalid JSON.' });
+    // Security headers must also survive parser-error responses, not just the
+    // successful document response checked above.
+    assert.equal(
+      response.headers.get('content-security-policy'),
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+    );
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
   });
 
   await t.test('maps oversized JSON to a safe 413 response', async () => {
@@ -127,6 +170,7 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
       body: JSON.stringify({ padding: 'x'.repeat(17_000) })
     });
     assert.equal(response.status, 413);
+    assertSecurityHeaders(response);
     assert.deepEqual(await response.json(), { error: 'Request body is too large. Maximum size is 16 KB.' });
   });
   await t.test('enforces the per-client submission limit over HTTP', async () => {
@@ -155,6 +199,7 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
       })
     });
     assert.equal(limited.status, 429);
+    assertSecurityHeaders(limited);
     assert.notEqual(limited.headers.get('retry-after'), null);
     assert.deepEqual(await limited.json(), {
       error: 'Too many submissions. Please try again later.'
