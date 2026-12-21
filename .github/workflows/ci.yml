@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - devops-ai-dashboard-safe-starter
+      - security/browser-headers-tests
   push:
     branches:
       - devops-ai-dashboard-safe-starter
