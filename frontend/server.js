@@ -11,6 +11,11 @@ app.use(express.json({ limit: '16kb' }));
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Container liveness endpoint; intentionally does not depend on the backend.
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'starter-frontend' });
+});
+
 // Basic single-process abuse guard. Use a shared store (for example Redis)
 // before running multiple frontend replicas or relying on this as a security boundary.
 const RATE_WINDOW_MS = 60 * 1000;
