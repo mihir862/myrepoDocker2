@@ -79,8 +79,8 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 ## Current evidence status
 
 - HTTP integration assertions: covered by the frontend integration test.
-- Current PR head at the time this record was refreshed: `a8a1cf6621f5d3b52d510e44874974d8b5ef4293`.
-- Push CI [#267](https://github.com/actions/runs/51060376096) and PR CI [#268](https://github.com/actions/runs/51060382483) both completed successfully on that exact head. Both passed dependency audit, merged Compose loopback-binding validation, image builds, frontend/backend tests, and smoke tests. These are GitHub-hosted CI results, not browser-engine verification.
+- Check the PR's **latest head commit** and its associated Push and Pull Request workflow runs before reporting CI status; older successful runs do not prove that a newer head passed.
+- CI checks dependency audit, merged Compose loopback-binding validation, image builds, frontend/backend tests, and smoke tests. These are GitHub-hosted CI results, not browser-engine verification.
 - CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
 - Real browser execution and cross-browser results: **not yet performed**.
