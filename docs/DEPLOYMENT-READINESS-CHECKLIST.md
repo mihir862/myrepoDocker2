@@ -5,7 +5,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- Check the PR's **latest head commit** and its associated Push and Pull Request workflow runs before reporting CI status; older successful runs do not prove that a newer head passed. The CI suite covers dependency audit, Compose validation, loopback-only merged browser-test port assertion, frontend/backend image builds, frontend/backend tests, and smoke tests. GitHub-hosted CI results do not replace browser verification or prove Desktop 1/2 or production behavior.
+- Latest PR head `10789f4898f755a483d7cdb912a9e7802cfd220d` passed all three CI jobs in run #289: dependency audits, Compose validation, image builds, frontend/backend tests, and service smoke tests. GitHub-hosted CI results do not replace browser verification or prove Desktop 1/2 or production behavior.
 - Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. Browser-rendered verification on supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
@@ -13,8 +13,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 - The base Compose frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. Do not use the base mapping on a shared or untrusted network without an approved exposure design; the browser-test override replaces it with a loopback-only binding.
 - Frontend `/healthz` is a liveness check; it does not prove backend readiness after startup.
 - The application has no authentication/authorization and does not persist submissions.
-- The rate limiter is process-local, resets on restart, and is not shared across replicas.
-- Frontend and backend Dockerfiles currently use moving version tags (`node:22-alpine` and `python:3.11-slim`). Pinning immutable image digests is a separate hardening task: first confirm the intended CPU architecture/platforms, select trusted upstream digests, and verify rebuilds on CI. No digest pinning was applied in this PR.
+- Frontend and backend Dockerfiles currently use moving version tags (`node:22-alpine` and `python:3.11-slim`). Immutable image-index digest pinning is still pending; CI currently checks platform availability but does not pin digests or build a multi-platform image.
 
 CI success proves the tested behavior on GitHub Actions runners only. It does not prove runtime behavior on Desktop 1/2 or a production host.
 
@@ -69,6 +68,30 @@ CI success proves the tested behavior on GitHub Actions runners only. It does no
 - [ ] Explicit deployment approval is recorded.
 
 Until every applicable gate is complete, keep the pull request isolated and Draft. Do not treat this checklist as a production approval.
+
+## Docker base-image digest pinning procedure
+
+The current CI manifest inspection proves that the moving tags resolve to manifests for `linux/amd64` and `linux/arm64`; it does not make future builds reproducible. Do not copy a platform-specific manifest digest from a registry page into a shared Dockerfile. For a multi-architecture build, pin the complete multi-platform image-index digest.
+
+In a trusted Docker environment, record the output and date for each official image:
+
+```sh
+docker buildx imagetools inspect node:22-alpine
+docker buildx imagetools inspect --raw node:22-alpine
+docker buildx imagetools inspect python:3.11-slim
+docker buildx imagetools inspect --raw python:3.11-slim
+```
+
+Before changing either Dockerfile:
+
+1. Confirm the full index digest from the current official image manifest, not a shortened digest or a child platform manifest.
+2. Confirm that the index contains both `linux/amd64` and `linux/arm64` and record the exact child digests for audit evidence.
+3. Review image provenance, release/version, base distribution, and vulnerability findings; do not treat a digest as proof that an image is vulnerability-free.
+4. Pin the Dockerfile reference as `image:tag@sha256:<full-index-digest>`, preserving the readable version tag.
+5. Update CI to build both target platforms explicitly and run the available tests/smoke checks for each platform. A manifest-inspection step alone is not a multi-platform build.
+6. Recheck upstream security updates on a defined cadence and update pins through a reviewed PR; immutable pinning must not become a reason to keep vulnerable images indefinitely.
+
+No digest has been selected or applied in this PR. Registry pages can show different values over time because the tags move; any candidate must be re-queried and validated immediately before a pinning change.
 
 ## Explicitly not performed by this document
 
