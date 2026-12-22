@@ -101,6 +101,11 @@ Before real users or sensitive data:
 - No public exposure, deployment, merge, or production configuration change has been made.
 - No secrets or credential files are required by this design note.
 
+## Data collection and privacy notice — source review
+
+The current frontend form requests Full Name, Email, and Department (`frontend/public/index.html`). The current backend validates these fields and returns a response without persisting them, but the values are still transmitted to and processed by the backend. A privacy notice is not present in the reviewed form markup.
+
+Do not use real personal data in this starter until the project owner approves the collection purpose, fields, processing/recipients, retention and deletion behavior, contact route, and user-facing notice. For test-only use, label the form as a demo and use synthetic data. If real submissions are required, add the approved notice/acknowledgement flow in a separate tested change.
 ## Open questions
 
 The first blocking decision is whether the application is internal-only, public-facing, or mixed. The identity provider and persistence requirements should be selected only after that audience is known.
