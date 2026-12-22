@@ -1,6 +1,6 @@
 # Browser CSP Verification Runbook
 
-Status: **GitHub-hosted Chromium browser verification passed on PR head `d36829aae3985fde8215a9d6897607fec3c7a526`; manual local and additional-browser verification pending**  
+Status: **GitHub-hosted Chromium browser verification passed on PR head `d8a07fdca2f7617ae0eb5b4f1325bcddd67973c7`; manual local and additional-browser verification pending**  
 Scope: local, non-production verification of the starter frontend's current same-origin policy. This runbook does not deploy the application or change runtime configuration.
 
 ## Why this is separate from CI
