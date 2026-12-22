@@ -5,7 +5,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- Current PR head `14eea5907e55d14df8cf6ce14a807836e80992d8` passed all four jobs in GitHub Actions Pull Request run #315: frontend dependency audit, backend dependency audit, Compose build/smoke test, and Chromium browser verification. Chromium checked response headers, same-origin assets, form labels/required validation, CSP violations, and JavaScript/console errors. Evidence: [PR run #315](https://github.com/mihir862/myrepoDocker2/actions/runs/51130468861). The corresponding Push run #314 had its three non-browser jobs successful; its browser job was still running at the latest check. GitHub-hosted CI does not prove Desktop 1/2, VM, cloud failover, target-host behavior, or production behavior.
+- PR head `42c656534cd1e0bd3b05759ec19fb260c13bb30c` passed all four jobs in both GitHub Actions Push run #316 and Pull Request run #317: frontend dependency audit, backend dependency audit, Compose build/smoke test, and Chromium browser verification. Evidence: [Push #316](https://github.com/mihir862/myrepoDocker2/actions/runs/51130801524) and [PR #317](https://github.com/mihir862/myrepoDocker2/actions/runs/51130819487). The successful manifest-inspection step confirmed the official Node and Python OCI image indexes contained `linux/amd64` and `linux/arm64` entries. GitHub-hosted CI does not prove Desktop 1/2, VM, cloud failover, target-host behavior, or production behavior. The subsequent digest-pin commits have not yet completed CI.
 - Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. GitHub-hosted Chromium browser verification passed on the current PR head. Verification on additional supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
@@ -92,7 +92,7 @@ Before changing either Dockerfile:
 5. Update CI to build both target platforms explicitly and run the available tests/smoke checks for each platform. A manifest-inspection step alone is not a multi-platform build.
 6. Recheck upstream security updates on a defined cadence and update pins through a reviewed PR; immutable pinning must not become a reason to keep vulnerable images indefinitely.
 
-No digest has been selected or applied in this PR. Registry pages can show different values over time because the tags move; any candidate must be re-queried and validated immediately before a pinning change.
+Selected index digests are recorded above and applied to the two Dockerfiles after successful OCI index inspection in CI run #317. The pinning commits still require their own CI validation. Registry tags can move; refresh the index and submit a reviewed pin-update PR when taking upstream security updates. A digest is not proof that an image is vulnerability-free.
 
 ## Explicitly not performed by this document
 
