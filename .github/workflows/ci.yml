@@ -67,6 +67,15 @@ jobs:
           set -eu
           docker compose -f docker-compose.yml -f compose.browser-local.yml config --format json > /tmp/browser-compose.json
           python -c 'import json; c=json.load(open("/tmp/browser-compose.json")); p=c["services"]["frontend"]["ports"]; expected=[{"mode":"ingress","target":3000,"published":"3000","protocol":"tcp","host_ip":"127.0.0.1"}]; assert p == expected, f"Expected only loopback port binding, got: {p}"'
+      - name: Inspect and verify base image manifests
+        run: |
+          set -eu
+          for image in node:22-alpine python:3.11-slim; do
+            echo "Inspecting $image"
+            docker buildx imagetools inspect "$image"
+            docker buildx imagetools inspect --raw "$image" > /tmp/base-image-manifest.json
+            IMAGE_REF="$image" python -c 'import json, os; data=json.load(open("/tmp/base-image-manifest.json")); manifests=data.get("manifests", []); platforms={(m.get("platform", {}).get("os"), m.get("platform", {}).get("architecture")) for m in manifests}; required={("linux", "amd64"), ("linux", "arm64")}; missing=required-platforms; assert not missing, f"{os.environ[\"IMAGE_REF\"]} is missing required platforms: {sorted(missing)}"; print(f"{os.environ[\"IMAGE_REF\"]}: verified linux/amd64 and linux/arm64")'
+          done
       - name: Build frontend and backend images
         run: docker compose build
       - name: Run frontend unit tests (isolated diagnostics)
