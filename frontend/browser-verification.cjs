@@ -49,9 +49,20 @@ const { chromium } = require("playwright");
 
     assert.equal(await page.title(), "Full Stack Form");
     await page.getByRole("heading", { name: "Submit Your Information" }).waitFor();
-    for (const name of ["Full Name", "Email", "Department"]) {
+    for (const name of ["Full Name", "Email"]) {
       await page.getByLabel(name, { exact: true }).waitFor();
     }
+    // The Department label wraps a native select; verify its explicit label
+    // association and visible control directly to avoid option-text differences
+    // in accessible-name computation across browser/Playwright versions.
+    await page.locator('label[for="department"]').waitFor({ state: "visible" });
+    await page.locator("#department").waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator("#department").evaluate((el) =>
+        Array.from(el.labels || []).some((label) => label.htmlFor === "department")
+      ),
+      true
+    );
 
     assert.equal(await page.locator("#name").evaluate((el) => el.required), true);
     assert.equal(await page.locator("#email").evaluate((el) => el.required), true);
