@@ -108,7 +108,7 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     assert.equal(response.status, 200);
     assertSecurityHeaders(response);
     assert.equal(response.headers.get('x-powered-by'), null);
-    assert.match(response.headers.get('content-type') || '', /text\\/css/);
+    assert.match(response.headers.get('content-type') || '', /text\/css/);
   });
 
   await t.test('does not trust a spoofed X-Forwarded-For header by default', async () => {
