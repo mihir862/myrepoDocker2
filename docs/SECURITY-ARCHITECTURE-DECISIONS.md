@@ -104,3 +104,39 @@ Before real users or sensitive data:
 ## Open questions
 
 The first blocking decision is whether the application is internal-only, public-facing, or mixed. The identity provider and persistence requirements should be selected only after that audience is known.
+
+## Code-level readiness review — 2026-12-23
+
+This review inspected the current frontend Express server, Flask backend, process-local rate limiter and tests, Dockerfiles, and Compose configuration. It is a source review, not a penetration test or runtime/production certification.
+
+### Findings and disposition
+
+| Priority | Finding | Current evidence | Required action before production |
+|---|---|---|---|
+| Blocker | No authentication or authorization | No identity middleware or route permissions are configured. | Decide audience and roles; implement and test route-level authorization before any non-public/admin route or sensitive data is exposed. |
+| Blocker if data retention is required | Submissions are not persisted | Flask validates input and returns a response; no database is configured. | Decide whether storage is needed. If yes, approve minimum fields, access, retention/deletion, privacy notice, backups and restore before selecting a datastore. |
+| High for multiple replicas | Rate limiting is process-local | The limiter stores timestamps in a process-local Map; it resets on restart and each replica has an independent counter. | For a single instance, document the limit. For multiple replicas, use a trusted gateway or approved shared store and test cross-replica enforcement. |
+| High before shared/public exposure | Compose publishes frontend port on all host interfaces by default | Base Compose maps 3000:3000; the backend port is not host-published. | Keep local use loopback-only. For shared/public access, approve TLS termination, firewall, host/origin policy and access controls before exposure. |
+| Medium | Forwarded client-IP trust is not configured | Express uses its default proxy trust behavior; the limiter keys on req.ip/socket address. | Do not enable broad trust proxy. If deployed behind a proxy, configure only known proxy hops and add spoofed-forwarded-header tests. |
+| Medium | Frontend health endpoint is liveness only | /healthz does not check backend readiness. | Keep liveness separate; add a bounded readiness/dependency check only if the orchestrator requires it, with outage and timeout tests. |
+| Medium | Starter resource limits need host validation | Compose currently sets 256 MiB, 1 CPU and 100 PIDs per service. | Load-test on the actual target host and tune only from measurements. |
+
+### Positive controls confirmed in source
+
+- Flask rejects non-object JSON, missing/blank fields, overlong values, and invalid email syntax; request size is bounded.
+- Express bounds JSON and URL-encoded request bodies, applies a request timeout to the backend call, and maps backend/parser failures to sanitized responses.
+- The rate limiter has a bounded tracked-client map, expires old entries, returns 429 with Retry-After, and fails closed with 503 for new clients when tracking capacity remains full. Unit tests cover these behaviors.
+- Both images run as non-root users. Compose uses read-only root filesystems, drops Linux capabilities, enables no-new-privileges, bounds /tmp, and sets CPU/memory/PID limits.
+- Backend service port is not published to the host.
+
+### Recommended next implementation sequence
+
+1. Record the intended audience (internal-only, public-facing, or mixed) and the required user/administrator roles.
+2. Decide whether the form data should be retained. If not, keep the no-persistence behavior and document the privacy/retention statement. If yes, approve the data model and lifecycle first.
+3. Decide single-instance versus multi-replica deployment. Do not add Redis or a paid managed service before topology and cost approval.
+4. Implement only the selected access-control/data requirements in isolated, tested changes.
+5. Verify the actual deployment edge (TLS, firewall, host/origin policy), proxy trust, readiness behavior and target-host resource limits before release.
+
+### Review limitations
+
+No secrets were accessed. No host, cloud, firewall, runtime, database, identity provider, or deployment configuration was changed. This review does not authorize public exposure, merge, or deployment.
