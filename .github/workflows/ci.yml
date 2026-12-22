@@ -34,6 +34,18 @@ jobs:
         working-directory: frontend
         run: npm audit --audit-level=high
 
+  backend-dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Create isolated environment for pip-audit
+        run: |
+          python3 -m venv /tmp/pip-audit-venv
+          /tmp/pip-audit-venv/bin/python -m pip install --disable-pip-version-check pip-audit
+      - name: Audit backend dependencies
+        run: /tmp/pip-audit-venv/bin/pip-audit -r backend/requirements.txt
+
   compose-build:
     runs-on: ubuntu-latest
     steps:
