@@ -74,7 +74,7 @@ jobs:
             echo "Inspecting $image"
             docker buildx imagetools inspect "$image"
             docker buildx imagetools inspect --raw "$image" > /tmp/base-image-manifest.json
-            IMAGE_REF="$image" python -c 'import json, os; data=json.load(open("/tmp/base-image-manifest.json")); manifests=data.get("manifests", []); platforms={(m.get("platform", {}).get("os"), m.get("platform", {}).get("architecture")) for m in manifests}; required={("linux", "amd64"), ("linux", "arm64")}; missing=required-platforms; assert not missing, f"{os.environ[\"IMAGE_REF\"]} is missing required platforms: {sorted(missing)}"; print(f"{os.environ[\"IMAGE_REF\"]}: verified linux/amd64 and linux/arm64")'
+            IMAGE_REF="$image" python -c 'import json, os; data=json.load(open("/tmp/base-image-manifest.json")); manifests=data.get("manifests", []); platforms={(m.get("platform", {}).get("os"), m.get("platform", {}).get("architecture")) for m in manifests}; required={("linux", "amd64"), ("linux", "arm64")}; missing=required-platforms; image=os.environ["IMAGE_REF"]; assert not missing, "{} is missing required platforms: {}".format(image, sorted(missing)); print("{}: verified linux/amd64 and linux/arm64".format(image))'
           done
       - name: Build frontend and backend images
         run: docker compose build
