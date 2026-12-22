@@ -49,12 +49,19 @@ const { chromium } = require("playwright");
 
     assert.equal(await page.title(), "Full Stack Form");
     await page.getByRole("heading", { name: "Submit Your Information" }).waitFor();
+    const notice = page.getByRole("note");
+    await notice.waitFor({ state: "visible" });
+    const noticeText = await notice.innerText();
+    assert.match(noticeText, /Demo only/i);
+    assert.match(noticeText, /synthetic test data/i);
+    assert.match(noticeText, /sends your name, email, and department/i);
+    assert.match(noticeText, /does not save submissions/i);
+    assert.match(noticeText, /Do not enter real personal information/i);
+
     for (const name of ["Full Name", "Email"]) {
       await page.getByLabel(name, { exact: true }).waitFor();
     }
-    // The Department label wraps a native select; verify its explicit label
-    // association and visible control directly to avoid option-text differences
-    // in accessible-name computation across browser/Playwright versions.
+    // Department is a native select with an explicit associated label.
     await page.locator('label[for="department"]').waitFor({ state: "visible" });
     await page.locator("#department").waitFor({ state: "visible" });
     assert.equal(
@@ -73,7 +80,7 @@ const { chromium } = require("playwright");
     assert.equal(assetResponses.get("/script.js"), 200);
     assert.deepEqual(await page.evaluate(() => window.__cspViolations), []);
     assert.deepEqual(pageErrors, []);
-    console.log("Chromium browser verification passed: headers, same-origin assets, labels, required validation, and no CSP/JS errors.");
+    console.log("Chromium browser verification passed: headers, same-origin assets, demo privacy warning, labels, required validation, and no CSP/JS errors.");
   } finally {
     await browser.close();
   }
