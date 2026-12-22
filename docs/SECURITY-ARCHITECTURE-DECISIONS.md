@@ -13,7 +13,7 @@ This document records the next design decisions; it does not enable public acces
 - The current rate limiter is in-memory and process-local.
 - The application does not currently persist submissions.
 - No authentication or authorization layer is configured.
-- CI validates dependency audit, Compose configuration, loopback-only browser-test port binding, builds, frontend/backend tests, and smoke-test behavior. Push CI [#267](https://github.com/actions/runs/51060376096) and PR CI [#268](https://github.com/actions/runs/51060382483) both passed on exact PR head `a8a1cf6621f5d3b52d510e44874974d8b5ef4293`. These GitHub-hosted runs do not constitute browser-engine, Desktop 1/2, VM1, cloud failover, or production verification.
+- CI validates dependency audit, Compose configuration, loopback-only browser-test port binding, builds, frontend/backend tests, and smoke-test behavior. Check the latest PR head and its matching Push and Pull Request workflow runs before reporting CI status; successful runs on older commits do not validate newer commits. GitHub-hosted runs do not constitute browser-engine, Desktop 1/2, VM1, cloud failover, or production verification.
 - Express applies a same-origin Content-Security-Policy (`default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`) plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these headers.
 - Both frontend and backend Compose services run with a read-only root filesystem, all Linux capabilities dropped, no-new-privileges, a bounded writable /tmp, and CPU/memory/PID limits. Both images also run as non-root users.
 
