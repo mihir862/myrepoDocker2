@@ -5,7 +5,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- PR head `42c656534cd1e0bd3b05759ec19fb260c13bb30c` passed all four jobs in both GitHub Actions Push run #316 and Pull Request run #317: frontend dependency audit, backend dependency audit, Compose build/smoke test, and Chromium browser verification. Evidence: [Push #316](https://github.com/mihir862/myrepoDocker2/actions/runs/51130801524) and [PR #317](https://github.com/mihir862/myrepoDocker2/actions/runs/51130819487). The successful manifest-inspection step confirmed the official Node and Python OCI image indexes contained `linux/amd64` and `linux/arm64` entries. GitHub-hosted CI does not prove Desktop 1/2, VM, cloud failover, target-host behavior, or production behavior. The subsequent digest-pin commits have not yet completed CI.
+- PR head `d36829aae3985fde8215a9d6897607fec3c7a526` passed both matching GitHub Actions Push run [#51131959428](https://github.com/mihir862/myrepoDocker2/actions/runs/51131959428) and Pull Request run [#51131967265](https://github.com/mihir862/myrepoDocker2/actions/runs/51131967265). Both runs passed frontend/backend dependency audits, Compose build and smoke tests, native AMD64 and ARM64 builds with per-architecture tests, and Chromium browser verification. GitHub-hosted CI does not prove Desktop 1/2, VM, cloud failover, target-host behavior, manual cross-browser behavior, deployment-edge/TLS, or production behavior.
 - Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. GitHub-hosted Chromium browser verification passed on the current PR head. Verification on additional supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
@@ -13,7 +13,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 - The base Compose frontend publishes host port `3000` as `3000:3000`. Docker normally binds published ports on all host interfaces. Do not use the base mapping on a shared or untrusted network without an approved exposure design; the browser-test override replaces it with a loopback-only binding.
 - Frontend `/healthz` is a liveness check; it does not prove backend readiness after startup.
 - The application has no authentication/authorization and does not persist submissions.
-- Frontend and backend Dockerfiles currently use moving version tags (`node:22-alpine` and `python:3.11-slim`). Immutable image-index digest pinning is still pending; CI currently checks platform availability but does not pin digests or build a multi-platform image.
+- Frontend and backend Dockerfiles pin multi-platform OCI image-index digests. Matching successful CI runs built images natively on AMD64 and ARM64 and verified each resulting image architecture; this does not establish that the pinned images are vulnerability-free.
 
 CI success proves the tested behavior on GitHub Actions runners only. It does not prove runtime behavior on Desktop 1/2 or a production host.
 
