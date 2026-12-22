@@ -1,11 +1,11 @@
 # Browser CSP Verification Runbook
 
-Status: **Prepared; browser execution pending**  
+Status: **GitHub-hosted Chromium browser verification passed on PR head `d36829aae3985fde8215a9d6897607fec3c7a526`; manual local and additional-browser verification pending**  
 Scope: local, non-production verification of the starter frontend's current same-origin policy. This runbook does not deploy the application or change runtime configuration.
 
 ## Why this is separate from CI
 
-The current GitHub Actions checks validate HTTP response headers and smoke-test the service with command-line requests. They do **not** launch a browser engine, evaluate page scripts, or inspect browser CSP violation reports. A passing CI run must not be described as browser verification.
+GitHub Actions now launches Chromium against an isolated loopback-only Compose stack and checks response headers, same-origin assets, labels, required validation, CSP violations, and JavaScript/console errors. The successful run is evidence for that exact PR head and GitHub-hosted environment only; it does not replace manual local verification or testing in additional supported browsers and the intended deployment edge.
 
 ## Preconditions
 
@@ -83,5 +83,6 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 - CI checks dependency audit, merged Compose loopback-binding validation, image builds, frontend/backend tests, and smoke tests. These are GitHub-hosted CI results, not browser-engine verification.
 - CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
-- Real browser execution and cross-browser results: **not yet performed**.
+- Automated Chromium execution in GitHub Actions on the current PR head: **passed**.
+- Manual local browser execution and additional supported-browser results: **not yet performed**.
 - Production edge/TLS verification: **not performed**.
