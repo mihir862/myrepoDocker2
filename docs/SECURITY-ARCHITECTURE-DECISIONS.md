@@ -110,6 +110,28 @@ This demo notice is not approval for production personal-data collection and doe
 
 The first blocking decision is whether the application is internal-only, public-facing, or mixed. The identity provider and persistence requirements should be selected only after that audience is known.
 
+## Decision record — owner input required
+
+No option below is selected. These are release-blocking product/operations decisions, not assumptions for implementation.
+
+| Decision | Options to select | Current status |
+|---|---|---|
+| Intended audience | Internal-only / Public-facing / Mixed | Pending owner decision |
+| Sign-in and roles | Existing organization OIDC provider / Managed identity service / Self-managed accounts; list required roles and route permissions | Pending owner decision |
+| Form data lifecycle | Do not retain / Retain approved minimum fields; specify purpose, access, retention and deletion | Pending owner decision |
+| Deployment topology | Single instance / Multiple replicas | Pending owner decision |
+| Public/shared network edge | Keep local-only / Approved reverse proxy or gateway with TLS, firewall and access controls | Pending owner decision |
+
+### Decision dependencies
+
+- Select the audience before choosing identity and route permissions.
+- Decide whether submissions must be retained before selecting a datastore or adding backups.
+- Select single-instance versus multi-replica topology before changing the process-local rate limiter or introducing a shared store.
+- Approve the network edge and access controls before any shared or public exposure.
+- Any managed/paid service requires a written cost estimate in INR and explicit owner approval before provisioning.
+
+Until these decisions are recorded, keep the starter demo-only, use synthetic data, preserve the no-persistence behavior, and do not expose or deploy it publicly.
+
 ## Code-level readiness review — 2026-12-23
 
 This review inspected the current frontend Express server, Flask backend, process-local rate limiter and tests, Dockerfiles, and Compose configuration. It is a source review, not a penetration test or runtime/production certification.
