@@ -1,6 +1,6 @@
 # Browser CSP Verification Runbook
 
-Status: **GitHub-hosted Chromium browser verification passed on PR head `d8a07fdca2f7617ae0eb5b4f1325bcddd67973c7`; manual local and additional-browser verification pending**  
+Status: **Automated GitHub-hosted Chromium verification is part of CI; check the matching workflow runs for the exact PR head before marking it passed. Manual local and additional-browser verification remain pending.**  
 Scope: local, non-production verification of the starter frontend's current same-origin policy. This runbook does not deploy the application or change runtime configuration.
 
 ## Why this is separate from CI
@@ -83,6 +83,6 @@ Do not use volume deletion flags. Do not run this cleanup against a shared or pr
 - CI checks dependency audit, merged Compose loopback-binding validation, image builds, frontend/backend tests, and smoke tests. These are GitHub-hosted CI results, not browser-engine verification.
 - CI runs on GitHub-hosted runners; it does not verify Desktop 1/2, another deployment host, or production behavior.
 - Source review confirms visible Full Name, Email, and Department labels are associated with their controls; browser accessibility-tree verification remains pending.
-- Automated Chromium execution in GitHub Actions on the current PR head: **passed**.
+- Automated Chromium execution in GitHub Actions: **configured**. Verify the matching Push and Pull Request workflow results for the exact current PR head before recording a pass.
 - Manual local browser execution and additional supported-browser results: **not yet performed**.
 - Production edge/TLS verification: **not performed**.
