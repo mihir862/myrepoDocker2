@@ -103,9 +103,9 @@ Before real users or sensitive data:
 
 ## Data collection and privacy notice — source review
 
-The current frontend form requests Full Name, Email, and Department (`frontend/public/index.html`). The current backend validates these fields and returns a response without persisting them, but the values are still transmitted to and processed by the backend. A privacy notice is not present in the reviewed form markup.
+The current frontend form requests Full Name, Email, and Department (`frontend/public/index.html`). The backend validates these fields and returns a response without persisting them, but the values are still transmitted to and processed by the backend. The current demo form now displays a visible notice: use synthetic test data; the form sends name, email, and department to the backend for processing; the current backend does not save submissions; do not enter real personal information. The browser-verification test asserts that this notice is present and exposed as a note.
 
-Do not use real personal data in this starter until the project owner approves the collection purpose, fields, processing/recipients, retention and deletion behavior, contact route, and user-facing notice. For test-only use, label the form as a demo and use synthetic data. If real submissions are required, add the approved notice/acknowledgement flow in a separate tested change.
+This demo notice is not approval for production personal-data collection and does not replace a purpose-specific privacy notice or consent flow. Do not use real personal data until the project owner approves the collection purpose, fields, processing/recipients, retention and deletion behavior, contact route, and appropriate user-facing notice. If real submissions are required, implement the approved notice/acknowledgement flow in a separate tested change.
 ## Open questions
 
 The first blocking decision is whether the application is internal-only, public-facing, or mixed. The identity provider and persistence requirements should be selected only after that audience is known.
