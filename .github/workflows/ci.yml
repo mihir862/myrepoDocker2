@@ -67,15 +67,48 @@ jobs:
           set -eu
           docker compose -f docker-compose.yml -f compose.browser-local.yml config --format json > /tmp/browser-compose.json
           python -c 'import json; c=json.load(open("/tmp/browser-compose.json")); p=c["services"]["frontend"]["ports"]; expected=[{"mode":"ingress","target":3000,"published":"3000","protocol":"tcp","host_ip":"127.0.0.1"}]; assert p == expected, f"Expected only loopback port binding, got: {p}"'
-      - name: Inspect and verify base image manifests
+      - name: Verify pinned base-image digests and platforms
         run: |
-          set -eu
-          for image in node:22-alpine python:3.11-slim; do
-            echo "Inspecting $image"
-            docker buildx imagetools inspect "$image"
-            docker buildx imagetools inspect --raw "$image" > /tmp/base-image-manifest.json
-            IMAGE_REF="$image" python -c 'import json, os; data=json.load(open("/tmp/base-image-manifest.json")); manifests=data.get("manifests", []); platforms={(m.get("platform", {}).get("os"), m.get("platform", {}).get("architecture")) for m in manifests}; required={("linux", "amd64"), ("linux", "arm64")}; missing=required-platforms; image=os.environ["IMAGE_REF"]; assert not missing, "{} is missing required platforms: {}".format(image, sorted(missing)); print("{}: verified linux/amd64 and linux/arm64".format(image))'
-          done
+          python - <<'PY'
+          import hashlib
+          import json
+          import re
+          import subprocess
+
+          required = {("linux", "amd64"), ("linux", "arm64")}
+          for dockerfile in ("frontend/Dockerfile", "backend/Dockerfile"):
+              lines = [
+                  line.strip()
+                  for line in open(dockerfile, encoding="utf-8")
+                  if line.lstrip().upper().startswith("FROM ")
+              ]
+              assert len(lines) == 1, f"{dockerfile}: expected exactly one base-image FROM line, got {len(lines)}"
+              match = re.fullmatch(
+                  r"FROM\s+([^\s@]+)@sha256:([0-9a-f]{64})",
+                  lines[0],
+                  flags=re.IGNORECASE,
+              )
+              assert match, f"{dockerfile}: base image must use image:tag@sha256:<64-hex-digest>"
+              image_ref, expected_digest = match.groups()
+              pinned_ref = f"{image_ref}@sha256:{expected_digest}"
+              raw = subprocess.run(
+                  ["docker", "buildx", "imagetools", "inspect", "--raw", pinned_ref],
+                  check=True,
+                  capture_output=True,
+              ).stdout
+              actual_digest = hashlib.sha256(raw).hexdigest()
+              assert actual_digest == expected_digest, (
+                  f"{dockerfile}: manifest digest mismatch: expected {expected_digest}, got {actual_digest}"
+              )
+              manifest = json.loads(raw)
+              platforms = {
+                  (item.get("platform", {}).get("os"), item.get("platform", {}).get("architecture"))
+                  for item in manifest.get("manifests", [])
+              }
+              missing = required - platforms
+              assert not missing, f"{pinned_ref} is missing platforms: {sorted(missing)}"
+              print(f"{dockerfile}: pinned index digest verified; linux/amd64 and linux/arm64 present")
+          PY
       - name: Build frontend and backend images
         run: docker compose build
       - name: Run frontend unit tests (isolated diagnostics)
