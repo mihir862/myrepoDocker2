@@ -142,3 +142,46 @@ jobs:
             echo "Frontend health endpoint became unavailable"
             exit 1
           fi
+
+  browser-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js for browser verification
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Install pinned Playwright
+        run: npm install --prefix /tmp/browser-test --no-save playwright@1.56.1
+      - name: Install Chromium and system dependencies
+        run: /tmp/browser-test/node_modules/.bin/playwright install --with-deps chromium
+      - name: Start isolated loopback-only test stack
+        run: |
+          set -eu
+          docker compose -f docker-compose.yml -f compose.browser-local.yml config --format json > /tmp/browser-compose.json
+          python -c 'import json; c=json.load(open("/tmp/browser-compose.json")); p=c["services"]["frontend"]["ports"]; assert p == [{"mode":"ingress","target":3000,"published":"3000","protocol":"tcp","host_ip":"127.0.0.1"}], p'
+          docker compose -f docker-compose.yml -f compose.browser-local.yml up --build -d
+      - name: Wait for frontend health
+        run: |
+          set -eu
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker compose -f docker-compose.yml -f compose.browser-local.yml ps
+            docker compose -f docker-compose.yml -f compose.browser-local.yml logs
+            exit 1
+          fi
+      - name: Run Chromium browser verification
+        env:
+          NODE_PATH: /tmp/browser-test/node_modules
+        run: node frontend/browser-verification.cjs
+      - name: Stop isolated test stack
+        if: always()
+        run: docker compose -f docker-compose.yml -f compose.browser-local.yml down
