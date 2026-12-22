@@ -103,6 +103,14 @@ test('Express HTTP integration: health, validation, proxy allowlist and safe err
     assert.equal(response.headers.get('x-frame-options'), 'DENY');
   });
 
+  await t.test('applies security headers to static assets and omits Express fingerprint', async () => {
+    const response = await fetch(`${baseUrl}/style.css`);
+    assert.equal(response.status, 200);
+    assertSecurityHeaders(response);
+    assert.equal(response.headers.get('x-powered-by'), null);
+    assert.match(response.headers.get('content-type') || '', /text\\/css/);
+  });
+
   await t.test('does not trust a spoofed X-Forwarded-For header by default', async () => {
     const response = await fetch(`${baseUrl}/__test/client-ip`, {
       headers: { 'x-forwarded-for': '203.0.113.99' }
