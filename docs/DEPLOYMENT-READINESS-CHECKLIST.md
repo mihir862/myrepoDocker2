@@ -5,7 +5,7 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 ## Current verified baseline
 
-- Latest reviewed PR head `d8a07fdca2f7617ae0eb5b4f1325bcddd67973c7` passed both matching GitHub Actions Push run [#51136841757](https://github.com/mihir862/myrepoDocker2/actions/runs/51136841757) and Pull Request run [#51136855276](https://github.com/mihir862/myrepoDocker2/actions/runs/51136855276). Both runs passed frontend/backend dependency audits, Compose build and smoke tests, native AMD64 and ARM64 builds with per-architecture tests, and Chromium browser verification. Earlier baseline runs on `d36829a` are historical; use the latest-head runs above for current CI evidence. GitHub-hosted CI does not prove Desktop 1/2, VM, cloud failover, target-host behavior, manual cross-browser behavior, deployment-edge/TLS, or production behavior.
+- Latest reviewed PR head at this checklist update: `cb57803ccb0b1d2e3dd8351b404306de9778d5d8`. Matching Push run [#51138565136](https://github.com/mihir862/myrepoDocker2/actions/runs/51138565136) and Pull Request run [#51138576855](https://github.com/mihir862/myrepoDocker2/actions/runs/51138576855) are in progress; do not report this head as CI-passed until both runs complete successfully. On the immediately preceding head `7583ac8`, the matching Push and Pull Request runs also started, but their results do not validate `cb57803`. Historical successful CI on older commits is not current-head evidence. GitHub-hosted CI does not prove Desktop 1/2, VM, cloud failover, target-host behavior, manual cross-browser behavior, deployment-edge/TLS, or production behavior.
 - Express emits a same-origin Content-Security-Policy plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: DENY`; HTTP integration tests assert these response headers. GitHub-hosted Chromium browser verification passed on the current PR head. Verification on additional supported browsers and the intended deployment edge remains pending.
 - Frontend HTTP integration coverage verifies `/api/submit` rate limiting: the first 10 requests from one client are accepted and the next is rejected with HTTP 429 and `Retry-After`.
 - Frontend and backend container images define non-root runtime users; Compose config specifies read-only root filesystems, dropped Linux capabilities, no-new-privileges, bounded `/tmp`, and CPU, memory, and PID limits.
@@ -19,9 +19,9 @@ CI success proves the tested behavior on GitHub Actions runners only. It does no
 
 ### Data-collection check from current UI source
 
-- The current form asks for Full Name, Email, and Department. A privacy notice is not present in `frontend/public/index.html` at the reviewed branch head.
-- Although the current backend does not persist submissions, the form still transmits these fields to the backend for processing. Do not use real personal data until the purpose, processing, recipients, retention/deletion, contact route, and appropriate notice are approved and presented to users.
-- If the project owner decides that the starter must remain test-only, label it clearly as a demo and use synthetic test data. If it will collect real submissions, add the approved notice and any consent/acknowledgement UX in a separately reviewed change.
+- The current form asks for Full Name, Email, and Department. It now displays a visible demo notice in `frontend/public/index.html`: use synthetic test data; these fields are sent to the backend for processing; the current backend does not save submissions; do not enter real personal information. Browser verification asserts the notice is present and exposed as a note.
+- Although the current backend does not persist submissions, the form still transmits these fields to the backend for processing. The demo notice is not production privacy approval and does not replace a purpose-specific privacy notice or consent flow. Do not use real personal data until the purpose, processing, recipients, retention/deletion, contact route, and appropriate notice are approved and presented to users.
+- If real submissions are required, add the approved notice/acknowledgement UX and data lifecycle in a separately reviewed change.
 
 ## Gate 1 — Product and access decisions
 
