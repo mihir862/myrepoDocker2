@@ -17,6 +17,12 @@ Scope: `myrepoDocker2` starter branch only. This checklist is a planning and ver
 
 CI success proves the tested behavior on GitHub Actions runners only. It does not prove runtime behavior on Desktop 1/2 or a production host.
 
+### Data-collection check from current UI source
+
+- The current form asks for Full Name, Email, and Department. A privacy notice is not present in `frontend/public/index.html` at the reviewed branch head.
+- Although the current backend does not persist submissions, the form still transmits these fields to the backend for processing. Do not use real personal data until the purpose, processing, recipients, retention/deletion, contact route, and appropriate notice are approved and presented to users.
+- If the project owner decides that the starter must remain test-only, label it clearly as a demo and use synthetic test data. If it will collect real submissions, add the approved notice and any consent/acknowledgement UX in a separately reviewed change.
+
 ## Gate 1 — Product and access decisions
 
 - [ ] Select intended audience: internal-only, public-facing, or mixed.
