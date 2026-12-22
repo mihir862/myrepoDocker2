@@ -178,8 +178,8 @@ jobs:
         run: |
           set -eu
           for service in frontend backend; do
-            image_id=$(docker compose images -q "$service" | head -n 1)
-            test -n "$image_id"
+            image_id="myrepodocker2-${service}"
+            docker image inspect "$image_id" >/dev/null
             actual=$(docker image inspect --format '{{.Architecture}}' "$image_id")
             test "$actual" = "${{ matrix.docker_arch }}"
             echo "$service image architecture: $actual"
