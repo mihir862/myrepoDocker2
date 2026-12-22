@@ -42,7 +42,7 @@ jobs:
       - name: Create isolated environment for pip-audit
         run: |
           python3 -m venv /tmp/pip-audit-venv
-          /tmp/pip-audit-venv/bin/python -m pip install --disable-pip-version-check pip-audit
+          /tmp/pip-audit-venv/bin/python -m pip install --disable-pip-version-check pip-audit==2.10.1
       - name: Audit backend dependencies
         run: /tmp/pip-audit-venv/bin/pip-audit -r backend/requirements.txt
 
